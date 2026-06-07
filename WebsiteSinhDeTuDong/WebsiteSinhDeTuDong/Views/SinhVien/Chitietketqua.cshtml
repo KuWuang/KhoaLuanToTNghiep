@@ -1,0 +1,264 @@
+@model WebsiteSinhDeTuDong.Models.BaiThi
+@{
+    ViewData["Title"] = "Chi tiết kết quả";
+    Layout = null;
+    var chiTiet = ViewBag.ChiTiet as List<WebsiteSinhDeTuDong.Models.ChiTietBaiThi> ?? new();
+    double diem = Model.DiemSo ?? 0;
+    var (xepLoai, xepLoaiCss, xepLoaiBg) = diem switch
+    {
+        >= 9 => ("Xuất sắc", "text-purple-700", "bg-purple-50 border-purple-200"),
+        >= 8 => ("Giỏi", "text-blue-700", "bg-blue-50 border-blue-200"),
+        >= 6.5 => ("Khá", "text-green-700", "bg-green-50 border-green-200"),
+        >= 5 => ("Trung bình", "text-yellow-700", "bg-yellow-50 border-yellow-200"),
+        _ => ("Không đạt", "text-red-700", "bg-red-50 border-red-200")
+    };
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi tiết kết quả - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                "primary": "#00288e", "primary-container": "#1e40af",
+                "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                "on-surface-variant": "#444653", "outline": "#757684",
+                "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+            }}}
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline-variant px-4 md:px-6 h-14 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold">Q</div>
+            <span class="font-bold text-primary text-sm">QUIZPRO ACADEMY</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a asp-controller="SinhVien" asp-action="KetQua" class="text-sm text-on-surface-variant hover:text-primary flex items-center gap-1">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span class="hidden md:inline">Về danh sách kết quả</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="max-w-[900px] mx-auto px-4 md:px-6 py-6 space-y-6">
+
+        <!-- Result Summary -->
+        <div class="bg-white rounded-2xl border border-outline-variant shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-primary to-primary-container p-6 text-white text-center">
+                <div class="text-5xl font-bold mb-1">@diem.ToString("F1")</div>
+                <div class="text-blue-200 text-sm">điểm / 10</div>
+            </div>
+            <div class="p-5">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-green-600">@Model.SoCauDung</p>
+                        <p class="text-xs text-on-surface-variant">Câu đúng</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-red-500">@(chiTiet.Count - Model.SoCauDung)</p>
+                        <p class="text-xs text-on-surface-variant">Câu sai</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-on-surface">@chiTiet.Count</p>
+                        <p class="text-xs text-on-surface-variant">Tổng câu</p>
+                    </div>
+                    <div class="text-center">
+                        <span class="px-3 py-1 rounded-full border text-sm font-semibold @xepLoaiBg @xepLoaiCss">@xepLoai</span>
+                        <p class="text-xs text-on-surface-variant mt-1">Xếp loại</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 text-sm text-on-surface-variant border-t border-outline-variant pt-4 flex-wrap">
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">library_books</span>@(Model.DeThi?.MonHoc?.TenMonHoc ?? "—")</span>
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">quiz</span>@(Model.DeThi?.TenDeThi ?? "—")</span>
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span>@(Model.ThoiGianNop?.ToString("dd/MM/yyyy HH:mm") ?? "—")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3">
+            <a asp-controller="SinhVien" asp-action="KetQua"
+               class="flex items-center gap-2 px-5 py-2.5 border border-outline-variant text-on-surface rounded-lg text-sm hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[18px]">list</span> Danh sách kết quả
+            </a>
+            <a asp-controller="SinhVien" asp-action="KyThi"
+               class="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-lg text-sm hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-[18px]">replay</span> Thi đề khác
+            </a>
+        </div>
+
+        <!-- Detail Questions -->
+        <div>
+            <h3 class="font-semibold text-on-surface mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">fact_check</span>
+                Chi tiết đáp án
+            </h3>
+            <div class="space-y-4">
+                @{
+                    int qNum = 1;
+                }
+                @foreach (var ct in chiTiet)
+                {
+                    var cau = ct.CauHoi;
+                    if (cau == null) continue;
+                    bool isDung = ct.LaDung == true;
+                    <div class="bg-white rounded-xl border @(isDung ? "border-green-200" : "border-red-200") shadow-sm overflow-hidden">
+                        <div class="flex items-start gap-3 p-4 @(isDung ? "bg-green-50" : "bg-red-50")">
+                            <div class="w-7 h-7 rounded-full @(isDung ? "bg-green-600" : "bg-red-500") text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                @if (isDung)
+                                {
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check</span>
+                                }
+                                else
+                                {
+
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">close</span>
+                                }
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs text-on-surface-variant mb-1">Câu @qNum</p>
+                                <p class="text-sm font-medium text-on-surface">@cau.NoiDung</p>
+                            </div>
+                        </div>
+                        <div class="p-4 space-y-2">
+                            @{
+                                var opts = new[] {
+                                                ("A", cau.DapAnA),
+                                                ("B", cau.DapAnB),
+                                                ("C", cau.DapAnC ?? ""),
+                                                ("D", cau.DapAnD ?? "")
+                                                };
+                            }
+                            @foreach (var (key, val) in opts)
+                            {
+                                if (!string.IsNullOrEmpty(val))
+                                {
+                                    bool isCorrect = key == cau.DapAnDung;
+                                    bool isChosen = ct.TraLoi == key;
+                                    string optCss = isCorrect
+                                    ? "bg-green-50 border-green-300"
+                                    : (isChosen && !isCorrect ? "bg-red-50 border-red-300" : "bg-surface-container-low border-outline-variant");
+                                    string keyCss = isCorrect
+                                    ? "bg-green-600 text-white"
+                                    : (isChosen && !isCorrect ? "bg-red-500 text-white" : "bg-surface-container text-on-surface-variant");
+                                    <div class="flex items-center gap-2 px-3 py-2 rounded-lg border @optCss">
+                                        <span class="w-6 h-6 rounded-full @keyCss flex items-center justify-center text-xs font-bold shrink-0">@key</span>
+                                        <span class="text-sm @(isCorrect ? "text-green-800 font-medium" : "text-on-surface")">@val</span>
+                                        @if (isCorrect)
+                                        {
+                                            <span class="material-symbols-outlined text-green-600 text-[16px] ml-auto" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                                        }
+                                        @if (isChosen && !isCorrect)
+                                        {
+                                            <span class="text-xs text-red-600 ml-auto font-medium">Bạn chọn</span>
+                                        }
+                                    </div>
+                                }
+                            }
+                            @if (!string.IsNullOrEmpty(cau.GiaiThich))
+                            {
+                                <div class="mt-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
+                                    <p class="text-xs font-semibold text-blue-700 mb-1">Giải thích:</p>
+                                    <p class="text-sm text-blue-900">@cau.GiaiThich</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    qNum++;
+                }
+            </div>
+        </div>
+    </div>
+    <script src="~/js/animations.js"></script>
+    <script>
+        // Pháo hoa sau khi xem kết quả
+        (function () {
+            var diem = @diem.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+            setTimeout(function () {
+                if (diem >= 8) {
+                    window.launchFireworks && window.launchFireworks(diem >= 9 ? 5000 : 3500);
+                } else if (diem >= 5) {
+                    window.fireConfetti && window.fireConfetti(100);
+                }
+            }, 600);
+        })();
+    </script>
+    <style>
+        @@keyframes toastIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:toastIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+
+                document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["NopBaiSuccess"] != null)
+            {
+                    <text>showToast("Nộp bài thành công!", 'success');</text>
+            }
+            @if (TempData["HetGio"] != null)
+            {
+                    <text>showToast("Đã hết thời gian làm bài", 'warning');</text>
+            }
+        });
+    </script>
+</body>
+</html>

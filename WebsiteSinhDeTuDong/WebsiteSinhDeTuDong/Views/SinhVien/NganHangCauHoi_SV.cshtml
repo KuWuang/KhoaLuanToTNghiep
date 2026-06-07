@@ -1,0 +1,180 @@
+@model List<WebsiteSinhDeTuDong.Models.CauHoi>
+@{
+    ViewData["Title"] = "Ngân hàng câu hỏi";
+    Layout = null;
+    var danhSachMonHoc = ViewBag.DanhSachMonHoc as List<WebsiteSinhDeTuDong.Models.MonHoc> ?? new();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ngân hàng câu hỏi - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                "primary": "#00288e", "primary-container": "#1e40af",
+                "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                "on-surface-variant": "#444653", "outline": "#757684",
+                "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                "error-container": "#ffdad6",
+            }}}
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+
+    @await Html.PartialAsync("~/Views/Shared/_SidebarSinhVien.cshtml")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center gap-3 px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Ngân hàng câu hỏi</h1>
+            <span class="ml-auto text-xs text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">@(Model?.Count ?? 0) câu hỏi</span>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1200px] w-full mx-auto space-y-5">
+
+            <!-- Filter -->
+            <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm">
+                <form method="get" asp-action="NganHangCauHoi" class="flex flex-wrap gap-3 items-center">
+                    <div class="relative flex-1 min-w-[180px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                        <input type="text" name="keyword" value="@ViewBag.Keyword" placeholder="Tìm kiếm câu hỏi..."
+                               class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <select name="monHocId" class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[150px]">
+                        <option value="">Tất cả môn học</option>
+                        @foreach (var mon in danhSachMonHoc)
+                        {
+                            <option value="@mon.Id" selected="@(ViewBag.MonHocId?.ToString() == mon.Id.ToString())">@mon.TenMonHoc</option>
+                        }
+                    </select>
+                    <select name="mucDo" class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[130px]">
+                        <option value="">Tất cả độ khó</option>
+                        <option value="de" selected="@(ViewBag.MucDo == "de")">Dễ</option>
+                        <option value="trungbinh" selected="@(ViewBag.MucDo == "trungbinh")">Trung bình</option>
+                        <option value="kho" selected="@(ViewBag.MucDo == "kho")">Khó</option>
+                    </select>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:opacity-90">Lọc</button>
+                    <a asp-action="NganHangCauHoi" class="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm hover:bg-surface-variant">Xóa lọc</a>
+                </form>
+            </div>
+
+            <!-- Question List -->
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="space-y-3">
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var cau in Model)
+                    {
+                        var (mucDoLabel, mucDoCss) = cau.MucDo switch
+                        {
+                            "de" => ("Dễ", "bg-blue-50 text-blue-700 border-blue-200"),
+                            "kho" => ("Khó", "bg-red-50 text-red-700 border-red-200"),
+                            _ => ("Trung bình", "bg-yellow-50 text-yellow-700 border-yellow-200")
+                        };
+                        <div class="bg-white rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+                            <div class="p-4 cursor-pointer flex items-start gap-3" onclick="toggleCauHoi(@cau.Id)">
+                                <div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center text-sm font-bold shrink-0">@stt</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-on-surface">@cau.NoiDung</p>
+                                    <div class="flex items-center gap-2 mt-2 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-full border text-xs font-semibold @mucDoCss">@mucDoLabel</span>
+                                        <span class="text-xs text-on-surface-variant">@(cau.MonHoc?.TenMonHoc ?? "—")</span>
+                                        <span class="text-xs text-on-surface-variant">@cau.NgayTao.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                </div>
+                                <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0 transition-transform" id="icon-@cau.Id">expand_more</span>
+                            </div>
+                            <!-- Đáp án (ẩn ban đầu) -->
+                            <div id="detail-@cau.Id" class="hidden border-t border-outline-variant px-4 pb-4 pt-3">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                    @{
+                                        var dapAns = new[] {
+                                                        ("A", cau.DapAnA),
+                                                        ("B", cau.DapAnB),
+                                                        ("C", cau.DapAnC ?? ""),
+                                                        ("D", cau.DapAnD ?? "")
+                                                        };
+                                    }
+                                    @foreach (var (key, val) in dapAns)
+                                    {
+                                        if (!string.IsNullOrEmpty(val))
+                                        {
+                                            bool isDung = key == cau.DapAnDung;
+                                            <div class="flex items-center gap-2 px-3 py-2 rounded-lg @(isDung ? "bg-green-50 border border-green-200" : "bg-surface-container-low border border-outline-variant")">
+                                                <span class="w-6 h-6 rounded-full @(isDung ? "bg-green-600 text-white" : "bg-surface-variant text-on-surface-variant") flex items-center justify-center text-xs font-bold shrink-0">@key</span>
+                                                <span class="text-sm @(isDung ? "text-green-800 font-medium" : "text-on-surface")">@val</span>
+                                                @if (isDung)
+                                                {
+                                                    <span class="material-symbols-outlined text-green-600 text-[16px] ml-auto" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(cau.GiaiThich))
+                                {
+                                    <div class="mt-3 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
+                                        <p class="text-xs font-semibold text-blue-700 mb-1">Giải thích:</p>
+                                        <p class="text-sm text-blue-900">@cau.GiaiThich</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        stt++;
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="bg-white rounded-xl border border-outline-variant p-12 text-center shadow-sm">
+                    <span class="material-symbols-outlined text-[56px] text-on-surface-variant opacity-40 block mb-3">database</span>
+                    <p class="text-on-surface-variant">Chưa có câu hỏi nào.</p>
+                </div>
+            }
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() { document.getElementById('sidebarPanel').style.transform = 'translateX(0)'; document.getElementById('sidebarOverlay').classList.remove('hidden'); }
+        function closeSidebar() { document.getElementById('sidebarPanel').style.transform = ''; document.getElementById('sidebarOverlay').classList.add('hidden'); }
+        function toggleCauHoi(id) {
+            const detail = document.getElementById('detail-' + id);
+            const icon = document.getElementById('icon-' + id);
+            if (detail.classList.contains('hidden')) {
+                detail.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                detail.classList.add('hidden');
+                icon.style.transform = '';
+            }
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

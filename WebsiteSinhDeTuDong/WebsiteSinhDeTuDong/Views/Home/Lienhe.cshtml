@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "Liên Hệ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- HERO -->
+<section class="bg-gradient-to-br from-primary-container to-primary pt-16 pb-24 px-6">
+    <div class="max-w-[1280px] mx-auto text-center flex flex-col items-center">
+        <span class="inline-block bg-white/15 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 tracking-widest uppercase">Liên hệ</span>
+        <h1 class="text-5xl font-bold text-white mb-4 leading-tight">Chúng tôi luôn lắng nghe</h1>
+        <p class="text-lg text-white/80" style="max-width:520px">
+            Có câu hỏi hay cần hỗ trợ? Hãy gửi tin nhắn — chúng tôi sẽ phản hồi trong vòng 24 giờ.
+        </p>
+    </div>
+</section>
+
+<!-- NỘI DUNG CHÍNH -->
+<section class="py-20 px-6 bg-surface">
+    <div class="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
+
+        <!-- FORM GỬI TIN NHẮN -->
+        <div class="bg-white rounded-3xl shadow-sm border border-outline-variant p-10">
+            <h2 class="text-2xl font-bold text-on-background mb-2">Gửi tin nhắn</h2>
+            <p class="text-sm text-on-surface-variant mb-8">Điền thông tin bên dưới, chúng tôi sẽ liên lạc lại sớm nhất.</p>
+
+            <div id="formSuccess" class="hidden mb-6 p-4 bg-green-50 border border-green-200 rounded-2xl flex items-center gap-3">
+                <span class="material-symbols-outlined text-green-600" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                <span class="text-sm font-semibold text-green-700">Đã gửi thành công! Chúng tôi sẽ phản hồi sớm.</span>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Họ và tên <span class="text-red-500">*</span></label>
+                    <input id="inp-name" type="text" placeholder="Nguyễn Văn A"
+                           class="w-full border-2 border-outline-variant rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:border-primary transition-colors" />
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Email <span class="text-red-500">*</span></label>
+                    <input id="inp-email" type="email" placeholder="example@email.com"
+                           class="w-full border-2 border-outline-variant rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:border-primary transition-colors" />
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Chủ đề</label>
+                    <select id="inp-subject"
+                            class="w-full border-2 border-outline-variant rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:border-primary transition-colors bg-white">
+                        <option value="">-- Chọn chủ đề --</option>
+                        <option>Hỗ trợ kỹ thuật</option>
+                        <option>Góp ý tính năng</option>
+                        <option>Hợp tác / Đối tác</option>
+                        <option>Khác</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Nội dung <span class="text-red-500">*</span></label>
+                    <textarea id="inp-message" rows="5" placeholder="Nhập nội dung cần liên hệ..."
+                              class="w-full border-2 border-outline-variant rounded-xl px-4 py-3 text-sm text-on-surface focus:outline-none focus:border-primary transition-colors resize-none"></textarea>
+                </div>
+                <button onclick="submitForm()"
+                        class="w-full py-3.5 bg-primary text-white font-black text-sm rounded-2xl shadow-lg shadow-primary/20 hover:opacity-90 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">send</span>
+                    GỬI TIN NHẮN
+                </button>
+            </div>
+        </div>
+
+        <!-- THÔNG TIN LIÊN HỆ -->
+        <div class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-on-background mb-2">Thông tin liên hệ</h2>
+                <p class="text-sm text-on-surface-variant">Bạn cũng có thể liên hệ trực tiếp qua các kênh sau.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-outline-variant p-6 flex items-start gap-5 shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">location_on</span>
+                </div>
+                <div>
+                    <h4 class="font-bold text-on-background mb-1">Địa chỉ</h4>
+                    <p class="text-sm text-on-surface-variant">123 Đường ABC, Phường XYZ<br />Thành phố Huế, Việt Nam</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-outline-variant p-6 flex items-start gap-5 shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">mail</span>
+                </div>
+                <div>
+                    <h4 class="font-bold text-on-background mb-1">Email</h4>
+                    <a href="mailto:support@quizpro.vn" class="text-sm text-primary hover:underline font-semibold">kuxwuang@gmail.com</a>
+                    <p class="text-xs text-on-surface-variant mt-0.5">Phản hồi trong vòng 24 giờ làm việc</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-outline-variant p-6 flex items-start gap-5 shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">phone</span>
+                </div>
+                <div>
+                    <h4 class="font-bold text-on-background mb-1">Điện thoại</h4>
+                    <a href="tel:+84901234567" class="text-sm text-primary hover:underline font-semibold">+84 345 840 371</a>
+                    <p class="text-xs text-on-surface-variant mt-0.5">Thứ 2 – Thứ 6, 8:00 – 17:00</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-outline-variant p-6 flex items-start gap-5 shadow-sm">
+                <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings:'FILL' 1;">schedule</span>
+                </div>
+                <div>
+                    <h4 class="font-bold text-on-background mb-1">Giờ làm việc</h4>
+                    <p class="text-sm text-on-surface-variant">Thứ 2 – Thứ 6: 8:00 – 17:00<br />Thứ 7: 8:00 – 12:00<br />Chủ nhật: Nghỉ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function submitForm() {
+        var name = document.getElementById('inp-name').value.trim();
+        var email = document.getElementById('inp-email').value.trim();
+        var message = document.getElementById('inp-message').value.trim();
+
+        if (!name || !email || !message) {
+            alert('Vui lòng điền đầy đủ họ tên, email và nội dung.');
+            return;
+        }
+
+        document.getElementById('formSuccess').classList.remove('hidden');
+        document.getElementById('inp-name').value = '';
+        document.getElementById('inp-email').value = '';
+        document.getElementById('inp-subject').value = '';
+        document.getElementById('inp-message').value = '';
+    }
+</script>

@@ -1,0 +1,131 @@
+@model List<WebsiteSinhDeTuDong.Models.NguoiDung>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lớp học - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            "primary": "#00288e", "primary-container": "#1e40af",
+            "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+            "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+            "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+            "on-surface-variant": "#444653", "outline": "#757684",
+            "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+            "error-container": "#ffdad6", "surface-variant": "#e3e1eb",
+        }}}}
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Danh sách sinh viên</h1>
+            <span class="text-sm text-on-surface-variant">Tổng: <strong>@ViewBag.TongSinhVien</strong> sinh viên</span>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto">
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">STT</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Họ tên</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Email</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Số bài thi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                int stt = 1;
+                                foreach (var sv in Model)
+                                {
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-4 py-3 text-on-surface-variant">@stt</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-bold flex items-center justify-center text-sm">
+                                                    @(sv.HoTen?.Length > 0 ? sv.HoTen.Substring(0, 1).ToUpper() : "S")
+                                                </div>
+                                                <span class="font-medium text-on-surface">@sv.HoTen</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@sv.Email</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">
+                                            <a asp-controller="GiangVien" asp-action="KetQua"
+                                               class="text-primary hover:underline text-xs">Xem kết quả</a>
+                                        </td>
+                                    </tr>
+                                    stt++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="px-4 py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">people</span>
+                                        <p>Chưa có sinh viên nào</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

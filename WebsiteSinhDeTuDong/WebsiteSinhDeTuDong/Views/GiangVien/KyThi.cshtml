@@ -1,0 +1,131 @@
+@model List<WebsiteSinhDeTuDong.Models.DeThi>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kỳ thi - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            "primary": "#00288e", "primary-container": "#1e40af",
+            "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+            "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+            "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+            "on-surface-variant": "#444653", "outline": "#757684",
+            "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+            "error-container": "#ffdad6", "surface-variant": "#e3e1eb",
+        }}}}
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Kỳ thi đang mở</h1>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto">
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach (var de in Model)
+                    {
+                        var soLuot = ViewData[$"SoLuot_{de.Id}"];
+                        <div class="exam-hover-card bg-white rounded-xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3 transition-all duration-300">
+                            <div class="flex items-start justify-between">
+                                <div class="p-2 bg-blue-50 rounded-lg">
+                                    <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">quiz</span>
+                                </div>
+                                <span class="flex items-center gap-1 w-fit px-2.5 py-1 rounded-full text-xs font-semibold border bg-green-50 text-green-700 border-green-200">
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                                    Đang mở
+                                </span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-on-surface">@de.TenDeThi</h3>
+                                <p class="text-xs text-on-surface-variant mt-1">@(de.MonHoc?.TenMonHoc ?? "—")</p>
+                            </div>
+                            <div class="flex gap-4 text-xs text-on-surface-variant">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">help</span> @de.SoCau câu
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">schedule</span> @de.ThoiGianPhut phút
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">people</span> @soLuot lượt thi
+                                </span>
+                            </div>
+                            <div class="flex gap-2 mt-auto">
+                                <a asp-controller="GiangVien" asp-action="KetQua" asp-route-deThiId="@de.Id"
+                                   class="flex-1 text-center px-3 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:opacity-90">
+                                    Xem kết quả
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-16 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[60px] block mb-3 opacity-30">quiz</span>
+                    <p class="font-medium">Chưa có kỳ thi nào đang mở</p>
+                    <a asp-controller="GiangVien" asp-action="TaoDeThi" class="mt-3 inline-block text-sm text-primary hover:underline">Tạo đề thi mới →</a>
+                </div>
+            }
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

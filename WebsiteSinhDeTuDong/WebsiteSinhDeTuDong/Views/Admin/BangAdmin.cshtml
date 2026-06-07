@@ -1,0 +1,303 @@
+@{
+    ViewData["Title"] = "Tổng quan hệ thống - Admin";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tổng quan hệ thống - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e", "primary-container": "#1e40af",
+                        "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                        "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                        "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653", "outline": "#757684",
+                        "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                        "error-container": "#ffdad6", "surface-tint": "#3755c3",
+                        "secondary": "#5c5f61", "secondary-container": "#e0e3e5",
+                        "tertiary": "#611e00", "tertiary-container": "#872d00",
+                        "primary-fixed": "#dde1ff", "primary-fixed-dim": "#b8c4ff",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+
+    @await Html.PartialAsync("_SidebarAdmin")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+
+        <!-- Header -->
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <div class="flex items-center gap-3">
+                <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                    <span class="material-symbols-outlined text-primary">menu</span>
+                </button>
+                <h1 class="text-base font-bold text-on-surface md:text-xl">Tổng quan hệ thống</h1>
+            </div>
+            <!-- Badge chờ duyệt trên header -->
+            @if ((int)(ViewBag.SoChoDuyet ?? 0) > 0)
+            {
+                <a asp-controller="Admin" asp-action="DuyetTaiKhoan"
+                   class="flex items-center gap-2 px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 rounded-full text-xs font-semibold hover:bg-red-100 transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">pending</span>
+                    @ViewBag.SoChoDuyet tài khoản chờ duyệt
+                </a>
+            }
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto space-y-6">
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+                    <div class="p-2 bg-blue-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">school</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-on-surface-variant mb-1">Tổng sinh viên</p>
+                        <p class="text-3xl font-bold text-on-surface">@ViewBag.TotalSinhVien</p>
+                    </div>
+                    <p class="text-xs text-on-surface-variant border-t border-outline-variant pt-2">
+                        Giảng viên: @ViewBag.TotalGiangVien
+                    </p>
+                </div>
+
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-orange-500/5 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+                    <div class="p-2 bg-orange-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-orange-600" style="font-variation-settings:'FILL' 1;">quiz</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-on-surface-variant mb-1">Tổng đề thi</p>
+                        <p class="text-3xl font-bold text-on-surface">@ViewBag.TotalExams</p>
+                    </div>
+                    <p class="text-xs text-on-surface-variant border-t border-outline-variant pt-2">
+                        Đang hoạt động: @ViewBag.ActiveExams
+                    </p>
+                </div>
+
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-green-500/5 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+                    <div class="p-2 bg-green-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-green-600" style="font-variation-settings:'FILL' 1;">library_books</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-on-surface-variant mb-1">Tổng môn học</p>
+                        <p class="text-3xl font-bold text-on-surface">@ViewBag.TotalSubjects</p>
+                    </div>
+                    <p class="text-xs text-on-surface-variant border-t border-outline-variant pt-2">
+                        Tổng người dùng: @ViewBag.TotalUsers
+                    </p>
+                </div>
+
+                <div class="bg-gradient-to-br from-primary to-primary-container rounded-xl shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="p-2 bg-white/20 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1;">star</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-blue-200 mb-1">Chờ duyệt tài khoản</p>
+                        <p class="text-3xl font-bold text-white">@ViewBag.SoChoDuyet</p>
+                    </div>
+                    <a asp-controller="Admin" asp-action="DuyetTaiKhoan"
+                       class="text-xs text-blue-200 border-t border-white/20 pt-2 hover:text-white transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        Xem và duyệt ngay
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Truy cập nhanh -->
+            <div class="bg-white rounded-2xl border border-outline-variant shadow-sm p-5">
+                <h3 class="font-semibold text-on-surface mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                    Truy cập nhanh
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <a asp-controller="Admin" asp-action="QuanLyNguoiDung"
+                       class="flex flex-col items-center gap-2 p-4 bg-surface-container-low rounded-xl hover:bg-surface-variant transition-colors text-center">
+                        <span class="material-symbols-outlined text-primary text-[28px]" style="font-variation-settings:'FILL' 1;">group</span>
+                        <span class="text-xs font-medium text-on-surface">Người dùng</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="DuyetTaiKhoan"
+                       class="flex flex-col items-center gap-2 p-4 bg-surface-container-low rounded-xl hover:bg-surface-variant transition-colors text-center relative">
+                        <span class="material-symbols-outlined text-green-600 text-[28px]" style="font-variation-settings:'FILL' 1;">verified_user</span>
+                        <span class="text-xs font-medium text-on-surface">Duyệt tài khoản</span>
+                        @if ((int)(ViewBag.SoChoDuyet ?? 0) > 0)
+                        {
+                            <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                                @ViewBag.SoChoDuyet
+                            </span>
+                        }
+                    </a>
+                    <a asp-controller="Admin" asp-action="QuanLyDeThi"
+                       class="flex flex-col items-center gap-2 p-4 bg-surface-container-low rounded-xl hover:bg-surface-variant transition-colors text-center">
+                        <span class="material-symbols-outlined text-orange-600 text-[28px]" style="font-variation-settings:'FILL' 1;">quiz</span>
+                        <span class="text-xs font-medium text-on-surface">Đề thi</span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="ThongKeBaoCao"
+                       class="flex flex-col items-center gap-2 p-4 bg-surface-container-low rounded-xl hover:bg-surface-variant transition-colors text-center">
+                        <span class="material-symbols-outlined text-purple-600 text-[28px]" style="font-variation-settings:'FILL' 1;">analytics</span>
+                        <span class="text-xs font-medium text-on-surface">Thống kê</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hoạt động gần đây -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-outline-variant flex items-center justify-between">
+                    <h3 class="font-semibold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">history</span>
+                        Hoạt động gần đây
+                    </h3>
+                    <span class="text-xs text-on-surface-variant">10 bài thi mới nhất</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left min-w-[700px]">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold text-on-surface-variant">Sinh viên</th>
+                                <th class="px-5 py-3 font-semibold text-on-surface-variant">Đề thi</th>
+                                <th class="px-5 py-3 font-semibold text-on-surface-variant">Thời gian</th>
+                                <th class="px-5 py-3 font-semibold text-on-surface-variant">Trạng thái</th>
+                                <th class="px-5 py-3 font-semibold text-on-surface-variant">Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @{
+                                var dsBaiThi = ViewBag.HoatDongGanDay as List<WebsiteSinhDeTuDong.Models.BaiThi>;
+                            }
+                            @if (dsBaiThi != null && dsBaiThi.Count > 0)
+                            {
+                                foreach (var bt in dsBaiThi)
+                                {
+                                    string hoTen = bt.SinhVien?.HoTen ?? "?";
+                                    string tenDe = bt.DeThi?.TenDeThi ?? "—";
+                                    var (ttLabel, ttCss) = bt.TrangThai switch
+                                    {
+                                        "danglamthi" => ("Đang thi", "bg-yellow-50 text-yellow-700 border-yellow-200"),
+                                        "danop" => ("Đã nộp", "bg-green-50 text-green-700 border-green-200"),
+                                        "cham_xong" => ("Đã chấm", "bg-blue-50 text-blue-700 border-blue-200"),
+                                        "bohang" => ("Chưa nộp", "bg-gray-50 text-gray-500 border-gray-200"),
+                                        _ => (bt.TrangThai, "bg-gray-50 text-gray-600 border-gray-200")
+                                    };
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-5 py-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-bold flex items-center justify-center text-xs shrink-0">
+                                                    @(hoTen.Length > 0 ? hoTen.Substring(0, 1).ToUpper() : "?")
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-on-surface">@hoTen</p>
+                                                    <p class="text-xs text-on-surface-variant">@(bt.SinhVien?.Email ?? "")</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-5 py-3 text-on-surface max-w-[180px] truncate" title="@tenDe">@tenDe</td>
+                                        <td class="px-5 py-3 text-on-surface-variant text-xs">@bt.ThoiGianBatDau.ToString("HH:mm - dd/MM/yyyy")</td>
+                                        <td class="px-5 py-3">
+                                            <span class="px-2 py-1 rounded-full border text-xs font-semibold @ttCss">@ttLabel</span>
+                                        </td>
+                                        <td class="px-5 py-3">
+                                            @if (bt.DiemSo.HasValue)
+                                            {
+                                                <span class="px-2 py-1 rounded-full text-xs font-bold @(bt.DiemSo >= 5 ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200")">
+                                                    @bt.DiemSo.Value.ToString("F1") / 10
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-xs text-on-surface-variant">—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="px-5 py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">inbox</span>
+                                        <p class="text-sm">Chưa có hoạt động nào</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+    @await Html.PartialAsync("_ToastDangNhap")
+</body>
+</html>

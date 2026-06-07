@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Lỗi";
+}
+
+<div class="max-w-[800px] mx-auto px-6 py-16">
+    <h1 class="text-3xl font-bold text-red-600 mb-2">Lỗi.</h1>
+    <h2 class="text-xl font-semibold text-red-500 mb-6">Đã xảy ra lỗi khi xử lý yêu cầu của bạn.</h2>
+    @if (Model?.ShowRequestId ?? false)
+    {
+        <p class="text-sm text-on-surface-variant">
+            <strong>Request ID:</strong> <code class="bg-surface-container px-2 py-1 rounded">@Model?.RequestId</code>
+        </p>
+    }
+</div>

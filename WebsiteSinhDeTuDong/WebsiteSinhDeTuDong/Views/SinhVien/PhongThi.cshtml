@@ -1,0 +1,611 @@
+@model WebsiteSinhDeTuDong.Models.BaiThi
+@{
+    ViewData["Title"] = "Phòng thi";
+    Layout = null;
+    var chiTiet = ViewBag.ChiTiet as List<WebsiteSinhDeTuDong.Models.ChiTietBaiThi> ?? new();
+    int thoiGianConLai = ViewBag.ThoiGianConLai ?? (Model.DeThi?.ThoiGianPhut * 60 ?? 0);
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phòng thi - @(Model.DeThi?.TenDeThi)</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e",
+                        "primary-dark": "#001a6b",
+                        "primary-container": "#1e40af",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+                        "surface": "#f8f9fc",
+                        "surface-container-low": "#f1f2f8",
+                        "surface-container": "#e8eaf4",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e3e1eb",
+                        "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653",
+                        "outline": "#757684",
+                        "outline-variant": "#c4c5d5",
+                        "error": "#ba1a1a",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8f9fc;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ── Option button ── */
+        .option-btn {
+            cursor: pointer;
+            transition: all 0.18s ease;
+            border-width: 2px;
+        }
+
+            .option-btn:hover:not(.selected) {
+                border-color: #c4c5d5;
+                background-color: #f1f2f8;
+            }
+
+            .option-btn.selected {
+                background-color: #eff2ff;
+                border-color: #00288e;
+                box-shadow: 0 0 0 1px #00288e;
+            }
+
+            .option-btn.selected .opt-key {
+                background-color: #00288e;
+                color: white;
+             }
+
+
+        /* ── Nav grid button ── */
+        .nav-btn-answered {
+            background-color: #00288e;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 40, 142, 0.25);
+            transform: scale(1.05);
+        }
+
+        .nav-btn-current {
+            background-color: white;
+            border: 2px solid #00288e;
+            color: #00288e;
+        }
+
+        .nav-btn-default {
+            background-color: #e8eaf4;
+            color: #444653;
+        }
+
+            .nav-btn-default:hover {
+                background-color: #d5d8ee;
+            }
+
+        /* ── Question card ── */
+        .question-card {
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .question-card:hover {
+                border-color: #a8b8ff;
+                box-shadow: 0 8px 30px rgba(0, 40, 142, 0.06);
+            }
+
+        /* ── Timer warning ── */
+        .timer-warning {
+            background-color: #fff1f2 !important;
+            border-color: #fecdd3 !important;
+            color: #e11d48 !important;
+        }
+
+            .timer-warning span,
+            .timer-warning #timerDisplay {
+                color: #e11d48 !important;
+            }
+
+        @@keyframes pulse-warn {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.55;
+            }
+        }
+
+        .timer-pulse {
+            animation: pulse-warn 1s ease-in-out infinite;
+        }
+
+        /* ── Progress bar smooth ── */
+        #progressBar {
+            transition: width 0.5s ease;
+        }
+
+        /* ── Scroll margin for sticky header ── */
+        .scroll-mt-header {
+            scroll-margin-top: 88px;
+        }
+
+        /* ── Checkmark icon on selected ── */
+        .check-icon {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.15s, transform 0.15s;
+        }
+
+        .option-btn.selected .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #_examOverlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 99999 !important;
+        }
+        /* ── Mobile submit bar ── */
+        @@media (max-width: 1023px) {
+            .mobile-submit-bar
+
+        {
+            display: block;
+        }
+
+        }
+
+        @@media (min-width: 1024px) {
+            .mobile-submit-bar
+
+        {
+            display: none;
+        }
+
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen bg-surface">
+
+    <!-- ══════════════════════════════════════════
+         HEADER — sticky, trắng, shadow nhẹ
+    ══════════════════════════════════════════ -->
+    <header class="sticky top-0 z-50 bg-white border-b border-slate-100 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-4">
+
+            <!-- Tên đề thi -->
+            <div class="flex items-center gap-4 min-w-0">
+                <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-primary/20">
+                    <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1;">quiz</span>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-base md:text-lg font-extrabold text-on-surface tracking-tight truncate">
+                        @(Model.DeThi?.TenDeThi ?? "Bài thi")
+                    </h2>
+                    <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
+                        @(Model.DeThi?.MonHoc?.TenMonHoc ?? "") · @chiTiet.Count câu
+                    </p>
+                </div>
+            </div>
+
+            <!-- Timer + Nộp bài (desktop) -->
+            <div class="flex items-center gap-4 shrink-0">
+                <!-- Đồng hồ -->
+                <div id="timerBox"
+                     class="flex items-center gap-2.5 px-5 py-2.5 rounded-2xl border-2 border-surface-container bg-surface-container-low transition-all duration-300">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[20px]">schedule</span>
+                    <span id="timerDisplay" class="text-xl font-black font-mono text-on-surface tabular-nums">00:00</span>
+                </div>
+
+                <!-- Nộp bài (desktop) -->
+                <button type="button" onclick="confirmAndSubmit()"
+                        class="hidden lg:flex items-center gap-2 px-7 py-3 bg-primary text-white font-black text-sm rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">send</span>
+                    NỘP BÀI
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-1 bg-surface-container">
+            <div id="progressBar" class="h-full bg-primary" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════
+         FORM CHÍNH
+    ══════════════════════════════════════════ -->
+    <form id="mainForm" asp-controller="SinhVien" asp-action="NopBaiVoiDapAn" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="baiThiId" value="@Model.Id" />
+
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8 py-8 flex flex-col lg:flex-row gap-8">
+
+            <!-- ──────────────────────────────────────
+                 CỘT TRÁI: Danh sách câu hỏi
+            ────────────────────────────────────── -->
+            <main class="flex-1 space-y-8 pb-24 lg:pb-8" id="questionContainer">
+                @{
+                    int qNum = 1;
+                }
+                @foreach (var ct in chiTiet)
+                {
+                    var cau = ct.CauHoi;
+                    if (cau == null) continue;
+
+                    <div id="q-@ct.Id"
+                         class="question-card bg-white rounded-3xl p-7 md:p-8 border-2 border-slate-50 shadow-sm scroll-mt-header"
+                         onmouseenter="setCurrentQuestion(@ct.Id)"
+                         data-cauhoiid="@ct.CauHoiId">
+
+                        <!-- Số câu + nội dung -->
+                        <div class="flex gap-5 mb-7">
+                            <div id="qnum-@ct.Id"
+                                 class="w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shrink-0 transition-colors @(ct.TraLoi != null ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-surface-container text-on-surface-variant")">
+                                @qNum
+                            </div>
+                            <h3 class="text-base font-bold text-on-surface leading-relaxed pt-2.5">
+                                @cau.NoiDung
+                            </h3>
+                        </div>
+
+                        <!-- Các đáp án — 2 cột trên desktop -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pl-0 md:pl-17" id="opts-@ct.Id">
+                            @{
+                                var opts = new[] {
+                                                ("A", cau.DapAnA),
+                                                ("B", cau.DapAnB),
+                                                ("C", cau.DapAnC ?? ""),
+                                                ("D", cau.DapAnD ?? "")
+                                                };
+                            }
+                            @foreach (var (key, val) in opts)
+                            {
+                                if (!string.IsNullOrEmpty(val))
+                                {
+                                    bool isSelected = ct.TraLoi == key;
+                                    <div class="option-btn relative flex items-center gap-4 p-5 border-2 border-outline-variant/60 rounded-2xl bg-white @(isSelected ? "selected" : "")"
+                                         id="opt-@(ct.Id)-@(key)"
+                                         onclick="selectAnswer(@(ct.Id), @(ct.CauHoiId), '@(key)')">
+                                        <!-- Radio ẩn -->
+                                        <input type="radio"
+                                               name="traLoi_@ct.Id"
+                                               value="@key"
+                                               class="hidden"
+                                               id="radio-@(ct.Id)-@key"
+                                               @(isSelected ? "checked" : "") />
+                                        <!-- Key badge -->
+                                        <span class="opt-key w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-colors @(isSelected ? "bg-primary text-white" : "bg-surface-container text-on-surface-variant")">
+                                            @key
+                                        </span>
+                                        <!-- Nội dung đáp án -->
+                                        <span class="text-sm font-semibold @(isSelected ? "text-primary" : "text-on-surface") leading-snug flex-1">
+                                            @val
+                                        </span>
+                                        <!-- Checkmark -->
+                                        <span class="check-icon material-symbols-outlined text-primary text-xl shrink-0"
+                                              style="font-variation-settings:'FILL' 1;">
+                                            check_circle
+                                        </span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    qNum++;
+                }
+            </main>
+
+            <!-- ──────────────────────────────────────
+                 CỘT PHẢI: Sidebar điều hướng (sticky)
+            ────────────────────────────────────── -->
+            <aside class="lg:w-[300px] shrink-0">
+                <div class="sticky top-28 bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+
+                    <!-- Tiêu đề + badge đếm -->
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-extrabold text-on-surface tracking-tight text-sm">Câu hỏi</h3>
+                        <span class="text-xs font-black text-primary bg-primary/8 px-3 py-1 rounded-full">
+                            <span id="answeredCount">0</span> / @chiTiet.Count ĐÃ XONG
+                        </span>
+                    </div>
+
+                    <!-- Grid số câu -->
+                    <div class="grid grid-cols-5 gap-2 mb-7" id="navGrid">
+                        @{
+                            int navNum = 1;
+                        }
+                        @foreach (var ct in chiTiet)
+                        {
+                            <button type="button"
+                                    onclick="scrollToQuestion('@ct.Id')"
+                                    id="nav-@ct.Id"
+                                    class="h-11 rounded-xl text-xs font-black flex items-center justify-center transition-all @(ct.TraLoi != null ? "nav-btn-answered" : "nav-btn-default")">
+                                @navNum
+                            </button>
+                            navNum++;
+                        }
+                    </div>
+
+                    <!-- Chú thích -->
+                    <div class="space-y-2.5 pb-6 border-b border-slate-50 mb-6">
+                        <div class="flex items-center gap-3 text-xs font-bold text-on-surface-variant">
+                            <div class="w-4 h-4 rounded-lg bg-primary shadow-md shadow-primary/20"></div>
+                            <span>Đã trả lời</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-bold text-on-surface-variant">
+                            <div class="w-4 h-4 rounded-lg bg-surface-container"></div>
+                            <span>Chưa trả lời</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-bold text-on-surface-variant">
+                            <div class="w-4 h-4 rounded-lg border-2 border-primary bg-white"></div>
+                            <span>Đang xem</span>
+                        </div>
+                    </div>
+
+                    <!-- Tổng đã làm -->
+                    <div class="bg-surface-container-low rounded-2xl p-4 mb-5 text-center">
+                        <span id="answeredCountBig" class="text-3xl font-black text-primary">0</span>
+                        <span class="text-sm font-semibold text-on-surface-variant"> / @chiTiet.Count câu đã trả lời</span>
+                    </div>
+
+                    <!-- Nút nộp bài (sidebar) -->
+                    <button type="button"
+                            onclick="confirmAndSubmit()"
+                            class="w-full py-3.5 bg-primary text-white font-black text-sm rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">send</span>
+                        NỘP BÀI THI
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </form>
+
+    <!-- Mobile sticky submit bar -->
+    <div class="mobile-submit-bar fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 z-40 shadow-2xl">
+        <button type="button" onclick="confirmAndSubmit()"
+                class="w-full py-4 bg-primary text-white font-black text-sm rounded-2xl shadow-xl shadow-primary/25 flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">send</span>
+            NỘP BÀI THI
+        </button>
+    </div>
+
+    <script>
+        // ════════════════════════════════════
+        // TIMER
+        // ════════════════════════════════════
+        let timeLeft = @thoiGianConLai;
+        const totalTime = @thoiGianConLai;
+        const timerEl = document.getElementById('timerDisplay');
+        const timerBox = document.getElementById('timerBox');
+        const progressEl = document.getElementById('progressBar');
+
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                timerEl.textContent = '00:00';
+                document.getElementById('mainForm').submit();
+                return;
+            }
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            timerEl.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+            const pct = ((totalTime - timeLeft) / totalTime) * 100;
+            progressEl.style.width = pct + '%';
+
+            if (timeLeft <= 300) {
+                timerBox.classList.add('timer-warning');
+                timerEl.classList.add('timer-pulse');
+            }
+            timeLeft--;
+        }
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // Tự scroll đến câu chưa trả lời đầu tiên khi load lại
+        window.addEventListener('load', () => {
+            const allIds = [@Html.Raw(string.Join(",", chiTiet.Select(c => c.Id)))];
+            const firstUnanswered = allIds.find(id => !answeredIds.has(id));
+            if (firstUnanswered) {
+                setTimeout(() => {
+                    const el = document.getElementById('q-' + firstUnanswered);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 400);
+            }
+        });
+        // ════════════════════════════════════
+        // TRACKING CÂU ĐÃ TRẢ LỜI
+        // ════════════════════════════════════
+        let answeredIds = new Set();
+
+        @foreach (var ct in chiTiet)
+        {
+                if (ct.TraLoi != null)
+                {
+                        @:answeredIds.add(@ct.Id);
+                }
+        }
+        updateAnsweredCount();
+
+        function updateAnsweredCount() {
+            const count = answeredIds.size;
+            document.getElementById('answeredCount').textContent = count;
+            document.getElementById('answeredCountBig').textContent = count;
+        }
+
+        // ════════════════════════════════════
+        // CHỌN ĐÁP ÁN
+        // ════════════════════════════════════
+        function selectAnswer(ctId, cauHoiId, key) {
+            // Bỏ chọn tất cả
+            document.querySelectorAll(`#opts-${ctId} .option-btn`).forEach(o => {
+                o.classList.remove('selected');
+                const k = o.querySelector('.opt-key');
+                if (k) k.className = 'opt-key w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-colors bg-surface-container text-on-surface-variant';
+                const span = o.querySelector('span:not(.opt-key):not(.check-icon)');
+                if (span) span.className = 'text-sm font-semibold text-on-surface leading-snug flex-1';
+            });
+
+            // Chọn option được click
+            const selected = document.getElementById(`opt-${ctId}-${key}`);
+            if (selected) {
+                selected.classList.add('selected');
+                const k = selected.querySelector('.opt-key');
+                if (k) k.className = 'opt-key w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 transition-colors bg-primary text-white';
+                const span = selected.querySelector('span:not(.opt-key):not(.check-icon)');
+                if (span) span.className = 'text-sm font-semibold text-primary leading-snug flex-1';
+            }
+
+            // Check radio ẩn để submit form
+            const radio = document.getElementById(`radio-${ctId}-${key}`);
+            if (radio) radio.checked = true;
+
+            // Cập nhật nav button → answered
+            const navBtn = document.getElementById(`nav-${ctId}`);
+            if (navBtn) navBtn.className = 'h-11 rounded-xl text-xs font-black flex items-center justify-center transition-all nav-btn-answered';
+
+            // Cập nhật số badge trên câu hỏi
+            const qnum = document.getElementById(`qnum-${ctId}`);
+            if (qnum) qnum.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shrink-0 transition-colors bg-primary text-white shadow-lg shadow-primary/20';
+
+            answeredIds.add(ctId);
+            updateAnsweredCount();
+
+            fetch('/SinhVien/LuuDapAn', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `baiThiId=@Model.Id&cauHoiId=${cauHoiId}&traLoi=${key}`
+            });
+        }
+        // ════════════════════════════════════
+        // SCROLL + HIGHLIGHT "ĐANG XEM"
+        // ════════════════════════════════════
+        let currentQuestionId = null;
+
+        function setCurrentQuestion(ctId) {
+            // Bỏ highlight câu cũ
+            if (currentQuestionId && currentQuestionId !== ctId) {
+                const oldNav = document.getElementById(`nav-${currentQuestionId}`);
+                if (oldNav && !answeredIds.has(currentQuestionId)) {
+                    oldNav.className = 'h-11 rounded-xl text-xs font-black flex items-center justify-center transition-all nav-btn-default';
+                }
+            }
+            currentQuestionId = ctId;
+            // Highlight câu hiện tại (nếu chưa trả lời)
+            const navBtn = document.getElementById(`nav-${ctId}`);
+            if (navBtn && !answeredIds.has(ctId)) {
+                navBtn.className = 'h-11 rounded-xl text-xs font-black flex items-center justify-center transition-all nav-btn-current';
+            }
+        }
+
+        function scrollToQuestion(ctId) {
+            const el = document.getElementById('q-' + ctId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ════════════════════════════════════
+        // NỘP BÀI
+        // ════════════════════════════════════
+            function confirmAndSubmit() {
+            const unanswered = @chiTiet.Count - answeredIds.size;
+            const msg = unanswered > 0
+                ? 'Bạn còn ' + unanswered + ' câu chưa trả lời. Có chắc muốn nộp bài không?'
+                : 'Bạn đã trả lời hết tất cả câu hỏi. Xác nhận nộp bài?';
+
+            var overlay = document.createElement('div');
+            overlay.id = '_examOverlay';
+            overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);">' +
+                    '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;font-family:Plus Jakarta Sans,sans-serif;">Xác nhận nộp bài</p>' +
+                    '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;font-family:Plus Jakarta Sans,sans-serif;">' + msg + '</p>' +
+                    '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                        '<button id="_cancelBtn" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;">Hủy</button>' +
+                        '<button id="_okBtn" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Nộp bài</button>' +
+                    '</div>' +
+                '</div>';
+            document.documentElement.appendChild(overlay);
+            overlay.querySelector('#_okBtn').onclick = function () {
+                overlay.remove();
+                document.getElementById('mainForm').submit();
+            };
+            overlay.querySelector('#_cancelBtn').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+    </script>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : type === 'warning'
+                    ? 'background:#fffbeb;border-color:#fde68a;color:#b45309;'
+                    : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : type === 'warning' ? '#d97706' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Đăng nhập - QUIZPRO ACADEMY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary":            "#00288e",
+                        "primary-container":  "#1e40af",
+                        "surface-tint":       "#3755c3",
+                        "on-primary":         "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+                        "outline":            "#757684",
+                        "outline-variant":    "#c4c5d5",
+                        "on-surface":         "#1a1b22",
+                        "on-surface-variant": "#444653",
+                        "surface":            "#fbf8ff",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Tab active styles */
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+
+            .tab-btn.active-sv {
+                background: #eff6ff;
+                color: #1d4ed8;
+                border-color: #1d4ed8;
+            }
+
+            .tab-btn.active-gv {
+                background: #f0fdf4;
+                color: #15803d;
+                border-color: #15803d;
+            }
+
+            .tab-btn.active-ad {
+                background: #fff7ed;
+                color: #c2410c;
+                border-color: #c2410c;
+            }
+
+        /* Hint badge màu theo vai trò */
+        .hint-sv {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .hint-gv {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .hint-ad {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+
+    <!-- Left Panel -->
+    <div class="hidden lg:flex lg:w-1/2 relative bg-primary overflow-hidden items-center justify-center">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary via-primary-container to-surface-tint opacity-95 z-10"></div>
+        <div class="relative z-20 text-center px-16 max-w-lg">
+            <div class="flex justify-center mb-6">
+                <span class="material-symbols-outlined text-[64px] text-white" style="font-variation-settings:'FILL' 1;">school</span>
+            </div>
+            <h2 class="text-4xl font-bold text-white mb-3 tracking-tight">QUIZPRO ACADEMY</h2>
+            <p class="text-lg text-blue-200">
+                Hệ thống đánh giá năng lực trực tuyến chuyên nghiệp. Tập trung, minh bạch và hiệu quả.
+            </p>
+            <!-- Vai trò minh hoạ -->
+            <div class="mt-8 flex flex-col gap-3 text-left">
+                <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                    <span class="material-symbols-outlined text-blue-200" style="font-variation-settings:'FILL' 1;">school</span>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Sinh viên</p>
+                        <p class="text-blue-200 text-xs">Làm bài thi, xem kết quả</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                    <span class="material-symbols-outlined text-green-200" style="font-variation-settings:'FILL' 1;">person_book</span>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Giảng viên</p>
+                        <p class="text-blue-200 text-xs">Soạn đề, quản lý câu hỏi</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                    <span class="material-symbols-outlined text-orange-200" style="font-variation-settings:'FILL' 1;">admin_panel_settings</span>
+                    <div>
+                        <p class="text-white font-semibold text-sm">Quản trị viên</p>
+                        <p class="text-blue-200 text-xs">Quản lý hệ thống, duyệt tài khoản</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-6 bg-surface">
+        <div class="w-full max-w-[420px]">
+
+            <!-- Mobile Logo -->
+            <div class="lg:hidden flex items-center gap-2 mb-10">
+                <span class="material-symbols-outlined text-[32px] text-primary" style="font-variation-settings:'FILL' 1;">school</span>
+                <span class="text-2xl font-bold text-primary tracking-tight">QUIZPRO ACADEMY</span>
+            </div>
+
+            <!-- Header -->
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-on-surface mb-1">Chào mừng trở lại</h1>
+                <p class="text-base text-on-surface-variant">Chọn vai trò và đăng nhập để tiếp tục.</p>
+            </div>
+            <!-- ===== TAB CHỌN VAI TRÒ ===== -->
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <button type="button" onclick="chonVaiTro('sinhvien')"
+                        id="tab-sinhvien"
+                        class="tab-btn active-sv flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-blue-700 text-blue-700 bg-blue-50 font-semibold text-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">school</span>
+                    Sinh viên
+                </button>
+                <button type="button" onclick="chonVaiTro('giangvien')"
+                        id="tab-giangvien"
+                        class="tab-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-outline-variant text-on-surface-variant bg-white font-semibold text-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">person_book</span>
+                    Giảng viên
+                </button>
+                <button type="button" onclick="chonVaiTro('admin')"
+                        id="tab-admin"
+                        class="tab-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-outline-variant text-on-surface-variant bg-white font-semibold text-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">admin_panel_settings</span>
+                    Admin
+                </button>
+            </div>
+
+
+
+            <!-- Form đăng nhập -->
+            <form method="post" asp-action="DangNhap" asp-controller="Account" class="space-y-5">
+                @Html.AntiForgeryToken()
+
+                <!-- Input ẩn chứa vai trò được chọn -->
+                <input type="hidden" id="vaiTroInput" name="vaiTro" value="sinhvien" />
+
+                <!-- Email -->
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium text-on-surface-variant" for="email">Email</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">mail</span>
+                        <input class="w-full pl-10 pr-3 py-3 bg-white border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base text-on-surface placeholder:text-outline-variant"
+                               id="email" name="email"
+                               placeholder="ten@gmai.com"
+                               required type="email" />
+                    </div>
+                </div>
+
+                <!-- Mật khẩu -->
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium text-on-surface-variant" for="password">Mật khẩu</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
+                        <input class="w-full pl-10 pr-3 py-3 bg-white border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base text-on-surface placeholder:text-outline-variant"
+                               id="password" name="password"
+                               placeholder="••••••••" required type="password" />
+                    </div>
+                </div>
+
+                <!-- Remember + Forgot -->
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input class="rounded border-outline-variant text-primary focus:ring-primary" name="remember" type="checkbox" value="true" />
+                        <span class="text-sm text-on-surface-variant">Ghi nhớ đăng nhập</span>
+                    </label>
+                    <a class="text-sm text-primary hover:underline font-medium" href="#">Quên mật khẩu?</a>
+                </div>
+
+                <!-- Submit — màu thay đổi theo vai trò -->
+                <button id="btnDangNhap"
+                        class="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-all text-base shadow-sm flex items-center justify-center gap-2"
+                        type="submit">
+                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">school</span>
+                    Đăng nhập với tư cách Sinh viên
+                </button>
+
+                <!-- Register link -->
+                <p class="text-center text-sm text-on-surface-variant">
+                    Chưa có tài khoản?
+                    <a asp-controller="Account" asp-action="DangKy" class="text-primary font-semibold hover:underline">Đăng ký ngay</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const tabs = {
+            sinhvien: {
+                label:     'Sinh viên',
+                icon:      'school',
+                activeClass: 'active-sv',
+                btnClass:  'bg-blue-700',
+                hintClass: 'hint-sv',
+                hintText:  'Đăng nhập bằng email sinh viên: <strong>ten@@husc.edu.vn</strong>',
+            },
+            giangvien: {
+                label:     'Giảng viên',
+                icon:      'person_book',
+                activeClass: 'active-gv',
+                btnClass:  'bg-green-700',
+                hintClass: 'hint-gv',
+                hintText:  'Đăng nhập bằng email giảng viên: <strong>ten@@husc.edu.vn</strong>',
+            },
+            admin: {
+                label:     'Admin',
+                icon:      'admin_panel_settings',
+                activeClass: 'active-ad',
+                btnClass:  'bg-orange-600',
+                hintClass: 'hint-ad',
+                hintText:  'Đăng nhập bằng tài khoản quản trị: <strong>ten@@husc.edu.vn</strong>',
+            }
+        };
+
+        let vaiTroHienTai = 'sinhvien';
+
+        function chonVaiTro(vaiTro) {
+            vaiTroHienTai = vaiTro;
+            const cfg = tabs[vaiTro];
+
+            // Reset tất cả tab
+            ['sinhvien', 'giangvien', 'admin'].forEach(v => {
+                const t = document.getElementById('tab-' + v);
+                t.classList.remove('active-sv', 'active-gv', 'active-ad');
+                t.classList.add('border-outline-variant', 'text-on-surface-variant', 'bg-white');
+                t.classList.remove('border-blue-700', 'text-blue-700', 'bg-blue-50',
+                                   'border-green-700', 'text-green-700', 'bg-green-50',
+                                   'border-orange-600', 'text-orange-600', 'bg-orange-50');
+            });
+
+            // Active tab được chọn
+            const activeTab = document.getElementById('tab-' + vaiTro);
+            activeTab.classList.remove('border-outline-variant', 'text-on-surface-variant', 'bg-white');
+            activeTab.classList.add(cfg.activeClass);
+            if (vaiTro === 'sinhvien')  activeTab.classList.add('border-blue-700',   'text-blue-700',   'bg-blue-50');
+            if (vaiTro === 'giangvien') activeTab.classList.add('border-green-700',  'text-green-700',  'bg-green-50');
+            if (vaiTro === 'admin')     activeTab.classList.add('border-orange-600', 'text-orange-600', 'bg-orange-50');
+
+
+
+            // Cập nhật nút submit
+            const btn = document.getElementById('btnDangNhap');
+            btn.className = 'w-full text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-all text-base shadow-sm flex items-center justify-center gap-2 ' + cfg.btnClass;
+            btn.innerHTML = `<span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">${cfg.icon}</span>
+                             Đăng nhập với tư cách ${cfg.label}`;
+
+            // Cập nhật hidden input
+            document.getElementById('vaiTroInput').value = vaiTro;
+        }
+
+        // Nếu server trả về lỗi, giữ lại tab đã chọn
+        @{
+                var vaiTroLoi = ViewBag.VaiTroChon as string ?? "sinhvien";
+        }
+        chonVaiTro('@vaiTroLoi');
+    </script>
+    <script src="~/js/animations.js"></script>
+
+    <style>
+        @@keyframes toastIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:toastIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+                 @if (TempData["DangKySuccess"] != null)
+        {
+                <text>showToast("Đăng ký thành công! Vui lòng chờ Admin xét duyệt.", 'success');</text>
+        }
+        @if (TempData["DangXuatSuccess"] != null)
+        {
+                <text>showToast("Bạn đã đăng xuất thành công", 'success');</text>
+        }
+        @{
+                var errMsg = ViewBag.Error as string;
+        }
+        @if (!string.IsNullOrEmpty(errMsg))
+        {
+                <text>showToast("@Html.Raw(errMsg.Replace("\"", "\\\""))", 'error');</text>
+        }
+        });
+    </script>
+</body>
+</html>

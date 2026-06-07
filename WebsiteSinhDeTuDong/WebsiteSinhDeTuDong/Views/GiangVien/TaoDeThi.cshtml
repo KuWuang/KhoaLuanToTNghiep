@@ -1,0 +1,963 @@
+@{
+    Layout = null;
+    var danhSachMonHoc = ViewBag.DanhSachMonHoc as List<WebsiteSinhDeTuDong.Models.MonHoc> ?? new();
+}
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tạo đề thi tự động - QUIZPRO ACADEMY</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e",
+                        "primary-container": "#1e40af",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+
+                        "surface": "#fbf8ff",
+                        "surface-container-low": "#f4f2fc",
+                        "surface-container": "#eeedf7",
+                        "surface-variant": "#e3e1eb",
+
+                        "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653",
+
+                        "outline": "#757684",
+                        "outline-variant": "#c4c5d5",
+
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c4c5d5;
+            border-radius: 10px;
+        }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #757684;
+            }
+
+        .modal-hidden {
+            display: none;
+        }
+
+        .modal-visible {
+            display: flex;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay fixed inset-0 bg-black/40 z-30"
+         id="sidebarOverlay"
+         onclick="closeSidebar()">
+    </div>
+
+    <!-- SIDEBAR -->
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <!-- MAIN -->
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container"
+                    onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">
+                    menu
+                </span>
+            </button>
+
+            <h1 class="text-base md:text-xl font-bold text-on-surface">
+                Tạo đề thi mới
+            </h1>
+
+            <div class="md:hidden w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm">
+                @(ViewBag.UserName?.ToString().Length > 0
+                                ? ViewBag.UserName.ToString().Substring(0, 1).ToUpper()
+                                : "G")
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="flex-1 p-5 md:p-6 max-w-[1400px] w-full mx-auto">
+
+            <!-- ALERT -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-xl text-sm text-green-700">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- LEFT -->
+                <section class="lg:col-span-5">
+
+                    <div class="bg-white rounded-2xl border border-outline-variant shadow-sm p-5">
+
+                        <h2 class="font-semibold text-on-surface mb-4 flex items-center gap-2 border-b border-outline-variant pb-3">
+
+                            <span class="material-symbols-outlined text-primary">
+                                tune
+                            </span>
+
+                            Cấu hình đề thi
+                        </h2>
+
+                        <form id="formTaoDeThi"
+                              method="post"
+                              asp-controller="GiangVien"
+                              asp-action="LuuDeThi"
+                              class="flex flex-col gap-4">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- TÊN ĐỀ -->
+                            <div>
+                                <label class="font-medium text-sm mb-2 block">
+                                    Tên đề thi
+                                </label>
+
+                                <input id="exam-name"
+                                       name="tenDeThi"
+                                       type="text"
+                                       required
+                                       placeholder="VD: Kiểm tra giữa kỳ ASP.NET"
+                                       class="w-full border border-outline-variant bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                            </div>
+
+                            <!-- MÔN HỌC -->
+                            <div>
+                                <label class="font-medium text-sm mb-2 block">
+                                    Môn học
+                                </label>
+
+                                <select id="subject"
+                                        name="monHocId"
+                                        required
+                                        onchange="loadCauHoi()"
+                                        class="w-full border border-outline-variant bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+
+                                    <option value="" disabled selected>
+                                        Chọn môn học...
+                                    </option>
+
+                                    @foreach (var mon in danhSachMonHoc)
+                                    {
+                                        <option value="@mon.Id">
+                                            @mon.TenMonHoc
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- THỐNG KÊ -->
+                            <div>
+                                <label class="font-medium text-sm mb-2 block">
+                                    Thống kê độ khó
+                                </label>
+
+                                <div class="grid grid-cols-3 gap-3">
+
+                                    <input id="soCauDe"
+                                           readonly
+                                           value="0"
+                                           class="border border-blue-100 bg-blue-50 text-blue-700 rounded-xl px-3 py-3 text-center font-semibold" />
+
+                                    <input id="soCauTrungBinh"
+                                           readonly
+                                           value="0"
+                                           class="border border-yellow-100 bg-yellow-50 text-yellow-700 rounded-xl px-3 py-3 text-center font-semibold" />
+
+                                    <input id="soCauKho"
+                                           readonly
+                                           value="0"
+                                           class="border border-red-100 bg-red-50 text-red-700 rounded-xl px-3 py-3 text-center font-semibold" />
+                                </div>
+                            </div>
+
+                            <!-- THỜI GIAN -->
+                            <div>
+                                <label class="font-medium text-sm mb-2 block">
+                                    Thời gian làm bài
+                                </label>
+
+                                <input id="duration"
+                                       name="thoiGianPhut"
+                                       type="number"
+                                       min="5"
+                                       step="5"
+                                       value="45"
+                                       class="w-full border border-outline-variant bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                                       oninput="updatePreview()" />
+                            </div>
+
+                            <!-- SINH NGẪU NHIÊN -->
+                            <div class="mt-1">
+                                <button type="button"
+                                        onclick="openSinhNgauNhienModal()"
+                                        class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-primary/40 text-primary bg-primary/5 hover:bg-primary/10 hover:border-primary transition-all text-sm font-semibold group">
+                                    <span class="material-symbols-outlined text-[20px] group-hover:rotate-180 transition-transform duration-500">shuffle</span>
+                                    Sinh đề ngẫu nhiên
+                                </button>
+                            </div>
+
+                            <input type="hidden"
+                                   id="selectedCauHoiIds"
+                                   name="selectedCauHoiIds" />
+                            <input type="hidden" name="phanQuyen" value="sinhvien" />
+                        </form>
+                    </div>
+                </section>
+
+                <!-- RIGHT -->
+                <section class="lg:col-span-7">
+
+                    <div class="bg-white rounded-2xl border border-outline-variant shadow-sm p-5 flex flex-col h-full">
+
+                        <!-- HEADER -->
+                        <div class="flex justify-between items-center mb-4 border-b border-outline-variant pb-3">
+
+                            <h2 class="font-semibold flex items-center gap-2">
+
+                                <span class="material-symbols-outlined text-primary text-sm">
+                                    preview
+                                </span>
+
+                                Xem trước đề thi
+                            </h2>
+
+                            <div class="flex gap-3">
+
+                                <div class="bg-surface-container rounded-xl px-4 py-2 text-right">
+                                    <p class="text-xs text-on-surface-variant">
+                                        Tổng số
+                                    </p>
+
+                                    <p class="font-bold text-primary"
+                                       id="tongSoCau">
+                                        0 câu
+                                    </p>
+                                </div>
+
+                                <div class="bg-surface-container rounded-xl px-4 py-2 text-right">
+                                    <p class="text-xs text-on-surface-variant">
+                                        Thời gian
+                                    </p>
+
+                                    <p class="font-bold text-primary"
+                                       id="thoiGianDisplay">
+                                        45 phút
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEARCH & FILTER -->
+                        <div class="flex gap-2 mb-3">
+                            <div class="flex-1 relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                <input id="searchCauHoi"
+                                       type="text"
+                                       placeholder="Tìm câu hỏi..."
+                                       oninput="filterCauHoi()"
+                                       class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary" />
+                            </div>
+                            <select id="filterMucDo"
+                                    onchange="filterCauHoi()"
+                                    class="border border-outline-variant rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                                <option value="">Tất cả</option>
+                                <option value="de">Dễ</option>
+                                <option value="trungbinh">Trung bình</option>
+                                <option value="kho">Khó</option>
+                            </select>
+                        </div>
+
+                        <!-- QUESTIONS -->
+                        <div id="danhSachCauHoiPreview"
+                             class="flex-1 overflow-y-auto pr-2 flex flex-col gap-3 max-h-[500px] custom-scrollbar">
+
+                            <div class="text-center py-16 text-on-surface-variant">
+
+                                <span class="material-symbols-outlined text-5xl mb-3 block opacity-40">
+                                    article
+                                </span>
+
+                                <p class="text-sm">
+                                    Chọn môn học để xem danh sách câu hỏi
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="flex justify-end gap-3 mt-4 border-t border-outline-variant pt-4">
+
+                            <button type="button"
+                                    onclick="resetForm()"
+                                    class="px-4 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container transition text-sm font-medium">
+                                Xóa lựa chọn
+                            </button>
+
+                            <button type="button"
+                                    onclick="kiemTraVaSubmit()"
+                                    class="px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container transition-all text-sm font-medium">
+                                Tạo đề thi
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    <div id="confirmModal"
+         class="modal-hidden fixed inset-0 bg-black/50 z-50 items-center justify-center">
+
+        <div class="bg-white rounded-2xl border border-outline-variant shadow-xl p-6 max-w-md w-full mx-4">
+
+            <h3 class="font-semibold text-lg mb-5">
+                Xác nhận tạo đề thi
+            </h3>
+
+            <div class="space-y-3 text-sm mb-5">
+
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Tên đề:</span>
+                    <span id="confirmTenDe"></span>
+                </div>
+
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Môn học:</span>
+                    <span id="confirmMonHoc"></span>
+                </div>
+
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Số câu:</span>
+                    <span id="confirmTongCau"></span>
+                </div>
+
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Độ khó:</span>
+                    <span id="confirmCauChiTiet"></span>
+                </div>
+
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Thời gian:</span>
+                    <span id="confirmThoiGian"></span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+
+                <button type="button"
+                        onclick="closeModal()"
+                        class="flex-1 border border-outline-variant rounded-xl py-2 hover:bg-surface-container transition">
+                    Chỉnh sửa
+                </button>
+
+                <button type="button"
+                        onclick="submitForm()"
+                        class="flex-1 bg-primary text-white rounded-xl py-2 hover:bg-primary-container transition">
+                    Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL SINH NGẪU NHIÊN -->
+    <div id="sinhNgauNhienModal"
+         class="modal-hidden fixed inset-0 bg-black/50 z-50 items-center justify-center">
+
+        <div class="bg-white rounded-2xl border border-outline-variant shadow-xl p-6 max-w-sm w-full mx-4">
+
+            <h3 class="font-semibold text-lg mb-1 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">shuffle</span>
+                Sinh đề ngẫu nhiên
+            </h3>
+            <p class="text-xs text-on-surface-variant mb-5">Nhập số câu theo từng mức độ, hệ thống sẽ tự chọn ngẫu nhiên từ ngân hàng câu hỏi.</p>
+
+            <div class="flex flex-col gap-4">
+
+                <div class="grid grid-cols-3 gap-3 text-center text-xs font-medium mb-1">
+                    <span class="text-blue-600">Dễ</span>
+                    <span class="text-yellow-600">Trung bình</span>
+                    <span class="text-red-600">Khó</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <input id="randSoCauDe"
+                           type="number" min="0" value="0"
+                           class="border border-blue-200 bg-blue-50 text-blue-700 rounded-xl px-3 py-3 text-center font-semibold text-sm focus:outline-none focus:border-blue-400" />
+
+                    <input id="randSoCauTrungBinh"
+                           type="number" min="0" value="0"
+                           class="border border-yellow-200 bg-yellow-50 text-yellow-700 rounded-xl px-3 py-3 text-center font-semibold text-sm focus:outline-none focus:border-yellow-400" />
+
+                    <input id="randSoCauKho"
+                           type="number" min="0" value="0"
+                           class="border border-red-200 bg-red-50 text-red-700 rounded-xl px-3 py-3 text-center font-semibold text-sm focus:outline-none focus:border-red-400" />
+                </div>
+
+                <p class="text-xs text-on-surface-variant text-center" id="randTongLabel">Tổng: 0 câu</p>
+
+                <div class="flex gap-3 mt-2">
+                    <button type="button"
+                            onclick="closeSinhNgauNhienModal()"
+                            class="flex-1 border border-outline-variant rounded-xl py-2 hover:bg-surface-container transition text-sm">
+                        Hủy
+                    </button>
+                    <button type="button"
+                            id="btnXacNhanSinh"
+                            onclick="xacNhanSinhNgauNhien()"
+                            class="flex-1 bg-primary text-white rounded-xl py-2 hover:bg-primary-container transition text-sm font-medium">
+                        Sinh đề
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        let selectedCauHoiIds = [];
+        let cauHoiList = [];
+
+        async function loadCauHoi() {
+
+            const monHocId = document.getElementById('subject').value;
+
+            // Giữ nguyên selectedCauHoiIds khi đổi môn học
+            updatePreview();
+
+            if (!monHocId) return;
+
+            try {
+
+                const response = await fetch(`/GiangVien/GetCauHoiByMonHoc?monHocId=${monHocId}`);
+
+                const data = await response.json();
+
+                if (data.success) {
+
+                    cauHoiList = data.cauHoiList || [];
+
+                    renderCauHoiList();
+
+                } else {
+
+                    alert(data.message || 'Không thể tải câu hỏi');
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert('Có lỗi khi tải dữ liệu!');
+            }
+        }
+
+        function renderCauHoiList() {
+
+            const container = document.getElementById('danhSachCauHoiPreview');
+
+            if (cauHoiList.length === 0) {
+
+                container.innerHTML = `
+                    <div class="text-center py-10 text-on-surface-variant">
+                        Không có câu hỏi nào
+                    </div>
+                `;
+
+                return;
+            }
+
+            container.innerHTML = cauHoiList.map(cau => {
+
+                const isSelected = selectedCauHoiIds.includes(cau.id);
+
+                const mucDoClass =
+                    cau.mucDo === 'de'
+                        ? 'bg-blue-50 text-blue-700 border-blue-100'
+                        : cau.mucDo === 'kho'
+                            ? 'bg-red-50 text-red-700 border-red-100'
+                            : 'bg-yellow-50 text-yellow-700 border-yellow-100';
+
+                return `
+                    <div data-id="${cau.id}" class="border rounded-2xl p-4 flex gap-3 transition hover:border-primary
+                        ${isSelected
+                            ? 'border-primary bg-primary/5'
+                            : 'border-outline-variant bg-white'}">
+
+                        <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-sm font-semibold shrink-0">
+                            ${cau.id}
+                        </div>
+
+                        <div class="flex-1">
+
+                            <div class="mb-2">
+                                <span class="text-xs px-2 py-1 rounded-full border ${mucDoClass}">
+                                    ${cau.mucDoLabel}
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-on-surface">
+                                ${cau.noiDung}
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                onclick="toggleCauHoi(${cau.id})"
+                                class="${isSelected
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-surface-container hover:bg-surface-variant text-on-surface border-outline-variant'}
+                                    px-3 py-1 rounded-xl text-xs border transition">
+
+                            ${isSelected ? '✓ Đã chọn' : '+ Thêm'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            container.scrollTop = 0;
+        }
+
+        function filterCauHoi() {
+            const keyword = document.getElementById('searchCauHoi').value.toLowerCase().trim();
+            const mucDo = document.getElementById('filterMucDo').value;
+
+            const allCards = document.querySelectorAll('#danhSachCauHoiPreview > div[data-id]');
+            let soHienThi = 0;
+
+            allCards.forEach(card => {
+                const id = parseInt(card.dataset.id);
+                const cau = cauHoiList.find(x => x.id === id);
+                if (!cau) return;
+
+                const matchKeyword = !keyword || cau.noiDung.toLowerCase().includes(keyword);
+                const matchMucDo = !mucDo || cau.mucDo === mucDo;
+
+                if (matchKeyword && matchMucDo) {
+                    card.style.display = '';
+                    soHienThi++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Hiện thông báo nếu không có kết quả
+            let emptyMsg = document.getElementById('filterEmptyMsg');
+            if (soHienThi === 0 && cauHoiList.length > 0) {
+                if (!emptyMsg) {
+                    emptyMsg = document.createElement('div');
+                    emptyMsg.id = 'filterEmptyMsg';
+                    emptyMsg.className = 'text-center py-8 text-on-surface-variant text-sm';
+                    emptyMsg.textContent = 'Không tìm thấy câu hỏi phù hợp';
+                    document.getElementById('danhSachCauHoiPreview').appendChild(emptyMsg);
+                }
+                emptyMsg.style.display = '';
+            } else if (emptyMsg) {
+                emptyMsg.style.display = 'none';
+            }
+        }
+
+        function toggleCauHoi(id) {
+
+            const index = selectedCauHoiIds.indexOf(id);
+
+            if (index > -1) {
+                selectedCauHoiIds.splice(index, 1);
+            } else {
+                selectedCauHoiIds.push(id);
+            }
+
+            // Chỉ cập nhật đúng card vừa bấm, không render lại toàn bộ (tránh scroll về đầu)
+            const isSelected = selectedCauHoiIds.includes(id);
+            const allCards = document.querySelectorAll('#danhSachCauHoiPreview > div[data-id]');
+            allCards.forEach(card => {
+                if (parseInt(card.dataset.id) === id) {
+                    const btn = card.querySelector('button');
+                    if (isSelected) {
+                        card.classList.add('border-primary', 'bg-primary/5');
+                        card.classList.remove('border-outline-variant', 'bg-white');
+                        btn.textContent = '✓ Đã chọn';
+                        btn.classList.add('bg-primary', 'text-white', 'border-primary');
+                        btn.classList.remove('bg-surface-container', 'hover:bg-surface-variant', 'text-on-surface', 'border-outline-variant');
+                    } else {
+                        card.classList.remove('border-primary', 'bg-primary/5');
+                        card.classList.add('border-outline-variant', 'bg-white');
+                        btn.textContent = '+ Thêm';
+                        btn.classList.remove('bg-primary', 'text-white', 'border-primary');
+                        btn.classList.add('bg-surface-container', 'hover:bg-surface-variant', 'text-on-surface', 'border-outline-variant');
+                    }
+                }
+            });
+
+            updatePreview();
+        }
+
+        function updatePreview() {
+
+            const tongSo = selectedCauHoiIds.length;
+
+            const soDe = selectedCauHoiIds.filter(id => {
+                const c = cauHoiList.find(x => x.id === id);
+                return c?.mucDo === 'de';
+            }).length;
+
+            const soTB = selectedCauHoiIds.filter(id => {
+                const c = cauHoiList.find(x => x.id === id);
+                return c?.mucDo === 'trungbinh';
+            }).length;
+
+            const soKho = selectedCauHoiIds.filter(id => {
+                const c = cauHoiList.find(x => x.id === id);
+                return c?.mucDo === 'kho';
+            }).length;
+
+            document.getElementById('tongSoCau').textContent = tongSo + ' câu';
+
+            document.getElementById('soCauDe').value = soDe;
+
+            document.getElementById('soCauTrungBinh').value = soTB;
+
+            document.getElementById('soCauKho').value = soKho;
+
+            document.getElementById('thoiGianDisplay').textContent =
+                document.getElementById('duration').value + ' phút';
+        }
+
+        function kiemTraVaSubmit() {
+
+            const tenDeThi = document.getElementById('exam-name').value.trim();
+
+            const monHocId = document.getElementById('subject').value;
+
+            if (!tenDeThi) {
+                showToast('Vui lòng nhập tên đề thi!', 'warning'); return;
+            }
+
+            if (!monHocId) {
+               showToast('Vui lòng chọn môn học!', 'warning'); return;
+            }
+
+            if (selectedCauHoiIds.length === 0) {
+                showToast('Vui lòng chọn ít nhất 1 câu hỏi!', 'warning'); return;
+            }
+
+            const soDe = document.getElementById('soCauDe').value;
+            const soTB = document.getElementById('soCauTrungBinh').value;
+            const soKho = document.getElementById('soCauKho').value;
+
+            document.getElementById('confirmTenDe').textContent = tenDeThi;
+
+            document.getElementById('confirmMonHoc').textContent =
+                document.querySelector('#subject option:checked').textContent;
+
+            document.getElementById('confirmTongCau').textContent =
+                selectedCauHoiIds.length + ' câu';
+
+            document.getElementById('confirmCauChiTiet').textContent =
+                `${soDe} / ${soTB} / ${soKho}`;
+            document.getElementById('confirmThoiGian').textContent =
+                document.getElementById('duration').value + ' phút';
+            document.getElementById('selectedCauHoiIds').value =
+                selectedCauHoiIds.join(',');
+
+            openModal();
+        }
+
+        function openModal() {
+
+            document.getElementById('confirmModal')
+                .classList.replace('modal-hidden', 'modal-visible');
+        }
+
+        function closeModal() {
+
+            document.getElementById('confirmModal')
+                .classList.replace('modal-visible', 'modal-hidden');
+        }
+
+        function submitForm() {
+
+            document.getElementById('formTaoDeThi').submit();
+        }
+
+        function resetForm() {
+
+            selectedCauHoiIds = [];
+
+            cauHoiList = [];
+
+            document.getElementById('formTaoDeThi').reset();
+
+            document.getElementById('danhSachCauHoiPreview').innerHTML = `
+                <div class="text-center py-16 text-on-surface-variant">
+
+                    <span class="material-symbols-outlined text-5xl mb-3 block opacity-40">
+                        article
+                    </span>
+
+                    <p class="text-sm">
+                        Chọn môn học để xem danh sách câu hỏi
+                    </p>
+                </div>
+            `;
+
+            updatePreview();
+        }
+
+        function openSidebar() {
+
+            document.body.classList.add('sidebar-open');
+
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+
+        function closeSidebar() {
+
+            document.body.classList.remove('sidebar-open');
+
+            document.getElementById('sidebarPanel').style.transform = '';
+
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+
+        async function autoLoadFromQuery() {
+
+            const params = new URLSearchParams(window.location.search);
+
+            const monHocId = params.get('monHocId');
+
+            const cauHoiIds = params.get('cauHoiIds');
+
+            if (!monHocId) return;
+
+            const subjectEl = document.getElementById('subject');
+
+            subjectEl.value = monHocId;
+
+            try {
+
+                const response = await fetch(`/GiangVien/GetCauHoiByMonHoc?monHocId=${monHocId}`);
+
+                const data = await response.json();
+
+                if (data.success) {
+
+                    cauHoiList = data.cauHoiList || [];
+
+                    if (cauHoiIds) {
+
+                        const ids = cauHoiIds
+                            .split(',')
+                            .map(x => parseInt(x.trim()))
+                            .filter(x => !isNaN(x));
+
+                        selectedCauHoiIds = ids;
+                    }
+
+                    renderCauHoiList();
+
+                    updatePreview();
+                }
+
+            } catch (err) {
+
+                console.error('Auto-load lỗi:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', autoLoadFromQuery);
+
+        // ===== SINH NGẪU NHIÊN =====
+        function openSinhNgauNhienModal() {
+        const monHocId = document.getElementById('subject').value;
+            if (!monHocId) {
+                showToast('Vui lòng chọn môn học trước!', 'warning');
+                return;
+            }
+            // Cập nhật label tổng khi nhập
+            ['randSoCauDe', 'randSoCauTrungBinh', 'randSoCauKho'].forEach(id => {
+                document.getElementById(id).oninput = capNhatTongRand;
+            });
+            capNhatTongRand();
+            document.getElementById('sinhNgauNhienModal').classList.replace('modal-hidden', 'modal-visible');
+        }
+
+        function closeSinhNgauNhienModal() {
+            document.getElementById('sinhNgauNhienModal').classList.replace('modal-visible', 'modal-hidden');
+        }
+
+        function capNhatTongRand() {
+            const de = parseInt(document.getElementById('randSoCauDe').value) || 0;
+            const tb = parseInt(document.getElementById('randSoCauTrungBinh').value) || 0;
+            const kho = parseInt(document.getElementById('randSoCauKho').value) || 0;
+            document.getElementById('randTongLabel').textContent = `Tổng: ${de + tb + kho} câu`;
+        }
+
+        async function xacNhanSinhNgauNhien() {
+            const monHocId = document.getElementById('subject').value;
+            const soCauDe = parseInt(document.getElementById('randSoCauDe').value) || 0;
+            const soCauTrungBinh = parseInt(document.getElementById('randSoCauTrungBinh').value) || 0;
+            const soCauKho = parseInt(document.getElementById('randSoCauKho').value) || 0;
+
+            if (soCauDe + soCauTrungBinh + soCauKho <= 0) {
+                showToast('Vui lòng nhập số câu cần sinh!', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnXacNhanSinh');
+            btn.disabled = true;
+            btn.textContent = 'Đang sinh...';
+
+            try {
+                const res = await fetch(`/GiangVien/SinhDeNgauNhien?monHocId=${monHocId}&soCauDe=${soCauDe}&soCauTrungBinh=${soCauTrungBinh}&soCauKho=${soCauKho}`);
+                const data = await res.json();
+
+                if (!data.success) {
+                    showToast(data.message || 'Có lỗi xảy ra!', 'error');
+                    return;
+                }
+
+                // Gộp với câu đã chọn (không bị mất câu cũ), hoặc thay thế hoàn toàn
+                selectedCauHoiIds = data.selectedIds;
+                renderCauHoiList();
+                updatePreview();
+
+                closeSinhNgauNhienModal();
+
+                const msg = data.canhBao
+                    ? `Đã chọn ${data.selectedIds.length} câu ngẫu nhiên. ⚠️ ${data.canhBao}`
+                    : `Đã chọn ngẫu nhiên ${data.selectedIds.length} câu thành công!`;
+                showToast(msg, data.canhBao ? 'warning' : 'success');
+
+            } catch (err) {
+                console.error(err);
+                showToast('Có lỗi kết nối, thử lại!', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sinh đề';
+            }
+        }
+    </script>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : type === 'warning'
+                    ? 'background:#fffbeb;border-color:#fde68a;color:#b45309;'
+                    : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : type === 'warning' ? '#d97706' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+
+
+<div class="sidebar-overlay fixed inset-0 bg-black/40 z-30 hidden" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<nav id="sidebarPanel"
+     class="fixed left-0 top-0 w-[280px] h-screen z-40 flex flex-col
+            bg-surface-container-low border-r border-outline-variant
+            -translate-x-full md:translate-x-0 transition-transform duration-300 overflow-hidden">
+
+    <!-- Logo -->
+    <div class="px-6 py-5 border-b border-outline-variant flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-lg">Q</div>
+        <span class="font-bold text-primary text-base tracking-tight">QUIZPRO ACADEMY</span>
+    </div>
+
+    <!-- User info -->
+    <a asp-controller="Account" asp-action="ChinhSuaThongTin"
+       class="px-6 py-4 flex items-center gap-3 border-b border-outline-variant hover:bg-surface-variant transition-colors cursor-pointer">
+        <div class="w-11 h-11 rounded-full bg-primary-container text-white font-bold flex items-center justify-center text-lg shrink-0">
+            @(ViewBag.UserName?.ToString().Length > 0 ? ViewBag.UserName.ToString().Substring(0, 1).ToUpper() : "S")
+        </div>
+        <div class="min-w-0">
+            <p class="font-semibold text-sm text-on-surface truncate">@ViewBag.UserName</p>
+            <p class="text-xs text-on-surface-variant">Sinh viên</p>
+        </div>
+        <span class="material-symbols-outlined text-[16px] text-on-surface-variant ml-auto shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Nav -->
+    <div class="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1">
+
+        <a asp-controller="SinhVien" asp-action="BangSv"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors
+                  @(currentAction == "BangSv" ? "bg-primary text-white font-bold shadow-sm" : "text-on-surface-variant hover:bg-white hover:text-primary")">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' @(currentAction == "BangSv" ? "1" : "0");">dashboard</span>
+            Tổng quan
+        </a>
+
+        <a asp-controller="SinhVien" asp-action="NganHangCauHoi"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors
+                  @(currentAction == "NganHangCauHoi" ? "bg-primary text-white font-bold shadow-sm" : "text-on-surface-variant hover:bg-white hover:text-primary")">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' @(currentAction == "NganHangCauHoi" ? "1" : "0");">library_books</span>
+            Ngân hàng câu hỏi
+        </a>
+
+        <a asp-controller="SinhVien" asp-action="KyThi"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors
+                  @(currentAction == "KyThi" ? "bg-primary text-white font-bold shadow-sm" : "text-on-surface-variant hover:bg-white hover:text-primary")">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' @(currentAction == "KyThi" ? "1" : "0");">quiz</span>
+            Kỳ thi
+        </a>
+        <a asp-controller="SinhVien" asp-action="KetQua"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors
+                  @(currentAction == "KetQua" ? "bg-primary text-white font-bold shadow-sm" : "text-on-surface-variant hover:bg-white hover:text-primary")">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' @(currentAction == "KetQua" ? "1" : "0");">analytics</span>
+            Kết quả
+        </a>
+
+    </div>
+
+    <!-- Bottom -->
+    <div class="px-3 py-4 border-t border-outline-variant space-y-1">
+        <a asp-controller="SinhVien" asp-action="HoTro"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors
+                  @(currentAction == "HoTro" ? "bg-primary text-white font-bold shadow-sm" : "text-on-surface-variant hover:bg-white hover:text-primary")">
+            <span class="material-symbols-outlined">contact_support</span>
+            Hỗ trợ
+        </a>
+        <a asp-controller="Account" asp-action="DangXuat"
+           class="flex items-center gap-3 px-4 py-3 text-error hover:bg-error-container/20 rounded-lg text-sm transition-colors">
+            <span class="material-symbols-outlined text-error">logout</span>
+            Đăng xuất
+        </a>
+    </div>
+</nav>

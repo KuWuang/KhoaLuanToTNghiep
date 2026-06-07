@@ -1,0 +1,144 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hỗ trợ - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            "primary": "#00288e", "primary-container": "#1e40af",
+            "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+            "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+            "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+            "on-surface-variant": "#444653", "outline": "#757684",
+            "outline-variant": "#c4c5d5", "surface-variant": "#e3e1eb",
+        }}}}
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container mr-2" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Hỗ trợ</h1>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[900px] w-full mx-auto space-y-4">
+            <div class="bg-gradient-to-r from-primary to-primary-container rounded-2xl p-6 text-white">
+                <h2 class="text-xl font-bold mb-1">Trung tâm hỗ trợ</h2>
+                <p class="text-sm text-blue-200">Chúng tôi luôn sẵn sàng giúp đỡ bạn.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-xl border border-outline-variant p-5 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="p-2 bg-blue-50 rounded-lg">
+                            <span class="material-symbols-outlined text-primary">help</span>
+                        </div>
+                        <h3 class="font-semibold text-on-surface">Câu hỏi thường gặp</h3>
+                    </div>
+                    <div class="space-y-3 text-sm text-on-surface-variant">
+                        <details class="border border-outline-variant rounded-lg p-3">
+                            <summary class="font-medium text-on-surface cursor-pointer">Cách tạo đề thi như thế nào?</summary>
+                            <p class="mt-2">Vào menu "Tạo đề thi", chọn môn học, thêm câu hỏi từ ngân hàng rồi nhấn "Tạo đề thi".</p>
+                        </details>
+                        <details class="border border-outline-variant rounded-lg p-3">
+                            <summary class="font-medium text-on-surface cursor-pointer">Làm sao thêm câu hỏi vào ngân hàng?</summary>
+                            <p class="mt-2">Vào "Ngân hàng câu hỏi", nhấn nút "Thêm câu hỏi" và điền đầy đủ thông tin.</p>
+                        </details>
+                        <details class="border border-outline-variant rounded-lg p-3">
+                            <summary class="font-medium text-on-surface cursor-pointer">Cách xem kết quả sinh viên?</summary>
+                            <p class="mt-2">Vào menu "Kết quả", có thể lọc theo môn học hoặc đề thi cụ thể.</p>
+                        </details>
+                        <details class="border border-outline-variant rounded-lg p-3">
+                            <summary class="font-medium text-on-surface cursor-pointer">Cách đóng/mở đề thi?</summary>
+                            <p class="mt-2">Vào "Quản lý đề thi", nhấn nút toggle ở cột Hành động để bật/tắt đề thi.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-outline-variant p-5 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="p-2 bg-green-50 rounded-lg">
+                            <span class="material-symbols-outlined text-green-600">contact_support</span>
+                        </div>
+                        <h3 class="font-semibold text-on-surface">Liên hệ hỗ trợ</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                            <span class="material-symbols-outlined text-primary">email</span>
+                            <div>
+                                <p class="text-xs text-on-surface-variant">Email</p>
+                                <p class="text-sm font-medium text-on-surface">support@quizpro.edu.vn</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                            <span class="material-symbols-outlined text-primary">phone</span>
+                            <div>
+                                <p class="text-xs text-on-surface-variant">Điện thoại</p>
+                                <p class="text-sm font-medium text-on-surface">1900 xxxx</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                            <span class="material-symbols-outlined text-primary">schedule</span>
+                            <div>
+                                <p class="text-xs text-on-surface-variant">Giờ làm việc</p>
+                                <p class="text-sm font-medium text-on-surface">Thứ 2 - Thứ 6, 8:00 - 17:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

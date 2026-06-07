@@ -1,0 +1,365 @@
+@model List<WebsiteSinhDeTuDong.Models.DeThi>
+@{
+    ViewData["Title"] = "Quản lý đề thi";
+    Layout = null;
+    var danhSachMon = ViewBag.DanhSachMonHoc as List<WebsiteSinhDeTuDong.Models.MonHoc> ?? new List<WebsiteSinhDeTuDong.Models.MonHoc>();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Quản lý đề thi - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653",
+                        "surface": "#fbf8ff",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fbf8ff;
+            color: #1a1b22;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    @await Html.PartialAsync("_SidebarAdmin")
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-[280px] p-6">
+        <div class="max-w-[1400px] mx-auto">
+
+            <!-- TempData messages -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-green-100 text-green-800 rounded-lg text-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                    @TempData["Success"]
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-red-100 text-red-800 rounded-lg text-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">error</span>
+                    @TempData["Error"]
+                </div>
+            }
+
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-1">Quản lý đề thi</h1>
+                    <p class="text-gray-600">Tạo, chỉnh sửa và quản lý các đề thi</p>
+                </div>
+                <button onclick="openAddModal()" class="bg-primary text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 text-sm font-semibold">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                    Tạo đề thi
+                </button>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+                <form method="get" asp-action="QuanLyDeThi" class="flex gap-4 flex-wrap">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm tên đề thi..."
+                           value="@ViewBag.Keyword"
+                           class="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm" />
+
+                    @{
+                        var monOptions = new List<SelectListItem>
+                                        {
+                                        new SelectListItem { Value = "", Text = "Tất cả môn học", Selected = string.IsNullOrEmpty(ViewBag.MonHocId as string) }
+                                        };
+                        foreach (var m in danhSachMon)
+                        {
+                            monOptions.Add(new SelectListItem
+                            {
+                                Value = m.Id.ToString(),
+                                Text = m.TenMonHoc,
+                                Selected = ViewBag.MonHocId?.ToString() == m.Id.ToString()
+                            });
+                        }
+                    }
+                    @Html.DropDownList("monHocId", monOptions, new { @class = "px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary text-sm" })
+
+                    @{
+                        var trangThaiOptions = new List<SelectListItem>
+                                        {
+                                        new SelectListItem { Value = "", Text = "Tất cả trạng thái", Selected = string.IsNullOrEmpty(ViewBag.TrangThai as string) },
+                                        new SelectListItem { Value = "true",  Text = "Hoạt động",       Selected = ViewBag.TrangThai == "true" },
+                                        new SelectListItem { Value = "false", Text = "Không hoạt động", Selected = ViewBag.TrangThai == "false" },
+                                        };
+                    }
+                    @Html.DropDownList("trangThai", trangThaiOptions, new { @class = "px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary text-sm" })
+
+                    <button type="submit" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors flex items-center gap-1 text-sm">
+                        <span class="material-symbols-outlined text-[20px]">search</span>
+                        Tìm kiếm
+                    </button>
+                    @if (!string.IsNullOrEmpty(ViewBag.Keyword as string) || !string.IsNullOrEmpty(ViewBag.MonHocId as string) || !string.IsNullOrEmpty(ViewBag.TrangThai as string))
+                    {
+                        <a asp-action="QuanLyDeThi" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors text-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[20px]">close</span>
+                            Xóa lọc
+                        </a>
+                    }
+                </form>
+            </div>
+
+            <!-- Stats bar -->
+            <div class="mb-4 text-sm text-gray-600">
+                Tổng: <span class="font-semibold text-primary">@(Model?.Count ?? 0)</span> đề thi
+            </div>
+
+            <!-- Exams Table -->
+            <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-3 text-left font-semibold text-gray-900">Tên đề thi</th>
+                                <th class="px-6 py-3 text-left font-semibold text-gray-900">Môn học</th>
+                                <th class="px-6 py-3 text-center font-semibold text-gray-900">Số câu</th>
+                                <th class="px-6 py-3 text-center font-semibold text-gray-900">Thời gian</th>
+                                <th class="px-6 py-3 text-left font-semibold text-gray-900">Trạng thái</th>
+                                <th class="px-6 py-3 text-left font-semibold text-gray-900">Ngày tạo</th>
+                                <th class="px-6 py-3 text-left font-semibold text-gray-900">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            @if (Model?.Count > 0)
+                            {
+                                @foreach (var de in Model)
+                                {
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-gray-900">@de.TenDeThi</td>
+                                        <td class="px-6 py-4 text-gray-600">@de.TenMonHoc</td>
+                                        <td class="px-6 py-4 text-center text-gray-600">@de.SoCau</td>
+                                        <td class="px-6 py-4 text-center text-gray-600">@de.ThoiGianPhut phút</td>
+                                        <td class="px-6 py-4">
+                                            <span class="flex items-center gap-1 w-fit px-2.5 py-1 rounded-full text-xs font-semibold border
+                                                @(de.IsActive ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-500 border-gray-200")">
+                                                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">
+                                                    @(de.IsActive ? "check_circle" : "lock")
+                                                </span>
+                                                @(de.IsActive ? "Đang mở" : "Đã khóa")
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-gray-500 text-xs">@de.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <button onclick="openEditModal(@de.Id, '@Html.Raw(de.TenDeThi.Replace("'", "&#39;"))', @de.MonHocId, @de.SoCau, @de.ThoiGianPhut, @de.IsActive.ToString().ToLower())"
+                                                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                                                    <span class="material-symbols-outlined text-[16px]">edit</span> Sửa
+                                                </button>
+                                                <form method="post" asp-action="XoaDeThi" style="display:inline;">
+                                                    <input type="hidden" name="id" value="@de.Id" />
+                                                    <button type="button"
+                                                            onclick="confirmXoaDeThi(this.closest('form'), '@Html.Raw(de.TenDeThi.Replace("'", "&#39;"))')"
+                                                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+                                                        <span class="material-symbols-outlined text-[16px]">delete</span> Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="px-6 py-16 text-center text-gray-400">
+                                        <span class="material-symbols-outlined text-[48px] text-gray-200 block mb-2">quiz</span>
+                                        <p class="font-medium text-gray-500">Không có đề thi nào</p>
+                                        <p class="text-sm mt-1">Nhấn <strong>Tạo đề thi</strong> để bắt đầu</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Thêm / Sửa đề thi -->
+    <div id="deThiModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                <h2 id="modalTitle" class="text-xl font-bold text-gray-900">Tạo đề thi</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="deThiForm" method="post" asp-action="ThemDeThi" class="px-6 py-5 space-y-4">
+                <input type="hidden" id="deThiId" name="id" value="0" />
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên đề thi <span class="text-red-500">*</span></label>
+                    <input type="text" id="tenDeThi" name="tenDeThi"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+                           placeholder="VD: Toán Cao Cấp - Đề cuối kỳ 01" required />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Môn học <span class="text-red-500">*</span></label>
+                    <select id="monHocId" name="monHocId"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm" required>
+                        <option value="">-- Chọn môn học --</option>
+                        @foreach (var m in danhSachMon)
+                        {
+                            <option value="@m.Id">@m.TenMonHoc (@m.MaMonHoc)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Số câu hỏi <span class="text-red-500">*</span></label>
+                        <input type="number" id="soCau" name="soCau" min="1"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+                               placeholder="VD: 40" required />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Thời gian (phút) <span class="text-red-500">*</span></label>
+                        <input type="number" id="thoiGianPhut" name="thoiGianPhut" min="1"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+                               placeholder="VD: 90" required />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Trạng thái</label>
+                    <input type="hidden" name="isActive" id="isActiveHidden" value="false" />
+                    <div class="flex gap-2">
+                        <button type="button" id="btnChoPhep"
+                                onclick="setIsActive(true)"
+                                class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-green-500 bg-green-50 text-green-700">
+                            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                            Cho phép thi
+                        </button>
+                        <button type="button" id="btnChuaChoPhep"
+                                onclick="setIsActive(false)"
+                                class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-gray-300 bg-white text-gray-400">
+                            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">lock</span>
+                            Chưa cho phép
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-primary text-white py-2 rounded-lg hover:opacity-90 transition-opacity font-semibold text-sm">
+                        Lưu
+                    </button>
+                    <button type="button" onclick="closeModal()" class="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors font-semibold text-sm">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showPopupConfirm(message, onConfirm) {
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);font-family:Plus Jakarta Sans,sans-serif;">' +
+                '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;">Xác nhận</p>' +
+                '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;">' + message + '</p>' +
+                '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                '<button id="_popCancel" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#444653;">Hủy</button>' +
+                '<button id="_popOk" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Xác nhận</button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#_popOk').onclick = function () { overlay.remove(); onConfirm(); };
+            overlay.querySelector('#_popCancel').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+
+        function confirmXoaDeThi(formEl, ten) {
+            showPopupConfirm('Xóa đề thi <strong>' + ten + '</strong>?', function () {
+                formEl.submit();
+            });
+        }
+
+        const addUrl = '@Url.Action("ThemDeThi", "Admin")';
+        const editUrl = '@Url.Action("SuaDeThi", "Admin")';
+
+        function setIsActive(val) {
+            document.getElementById('isActiveHidden').value = val ? 'true' : 'false';
+            var btnOn  = document.getElementById('btnChoPhep');
+            var btnOff = document.getElementById('btnChuaChoPhep');
+            if (val) {
+                btnOn.className  = 'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-green-500 bg-green-50 text-green-700';
+                btnOff.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-gray-300 bg-white text-gray-400';
+            } else {
+                btnOff.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-gray-400 bg-gray-100 text-gray-600';
+                btnOn.className  = 'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold border-2 transition-all border-gray-300 bg-white text-gray-400';
+            }
+        }
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Tạo đề thi';
+            document.getElementById('deThiForm').action = addUrl;
+            document.getElementById('deThiId').value = '0';
+            document.getElementById('tenDeThi').value = '';
+            document.getElementById('monHocId').value = '';
+            document.getElementById('soCau').value = '';
+            document.getElementById('thoiGianPhut').value = '';
+            setIsActive(true);
+            document.getElementById('deThiModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id, ten, monHocId, soCau, thoiGian, isActive) {
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa đề thi';
+            document.getElementById('deThiForm').action = editUrl;
+            document.getElementById('deThiId').value = id;
+            document.getElementById('tenDeThi').value = ten;
+            document.getElementById('monHocId').value = monHocId;
+            document.getElementById('soCau').value = soCau;
+            document.getElementById('thoiGianPhut').value = thoiGian;
+            setIsActive(isActive);
+            document.getElementById('deThiModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('deThiModal').classList.add('hidden');
+        }
+
+        document.getElementById('deThiModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+    <script src="~/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+</body>
+</html>

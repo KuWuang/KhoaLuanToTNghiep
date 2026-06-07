@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "Trang Chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- HERO -->
+<section class="relative overflow-hidden px-6 pt-20 pb-24 bg-gradient-to-br from-primary-container to-primary">
+    <div class="absolute inset-0 opacity-30 pointer-events-none">
+        <div class="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-white/30 blur-3xl"></div>
+        <div class="absolute bottom-0 left-12 w-72 h-72 rounded-full bg-cyan-300/30 blur-3xl"></div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+        <div class="text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-bold px-4 py-2 rounded-full mb-6 tracking-wide uppercase backdrop-blur">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+                Nền tảng thi trắc nghiệm thông minh
+            </span>
+            <h1 class="text-2xl md:text-4xl font-extrabold text-white mb-6 leading-tight tracking-tight whitespace-nowrap">
+                Thử sức cùng QUIZPRO ACADEMY
+            </h1>
+            <p class="text-lg text-blue-100 mb-9 max-w-[620px] mx-auto lg:mx-0 leading-relaxed">
+                QUIZPRO ACADEMY giúp giảng viên tạo đề nhanh, sinh viên làm bài mượt mà và quản trị viên theo dõi toàn bộ hệ thống trong một giao diện hiện đại.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <a asp-controller="Account" asp-action="DangNhap"
+                   class="inline-flex items-center justify-center gap-2 text-sm font-bold text-primary bg-white hover:bg-blue-50 transition-colors px-8 py-3.5 rounded-full shadow-lg">
+                    <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+                    Bắt đầu ngay
+                </a>
+                <a href="#features"
+                   class="inline-flex items-center justify-center gap-2 text-sm font-bold text-white border border-white/60 bg-white/10 hover:bg-white/20 transition-colors px-8 py-3.5 rounded-full backdrop-blur">
+                    Xem tính năng
+                    <span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="relative hidden lg:block">
+            <div class="absolute inset-8 bg-white/20 rounded-[40px] blur-2xl"></div>
+            <div class="relative bg-white/15 border border-white/25 backdrop-blur-xl rounded-[36px] p-5 shadow-2xl">
+                <div class="bg-white rounded-[28px] p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Dashboard hôm nay</p>
+                            <h3 class="text-xl font-extrabold text-slate-900">Tổng quan kỳ thi</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg">
+                            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">analytics</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="rounded-2xl bg-blue-50 p-4">
+                            <p class="text-2xl font-extrabold text-blue-700">500+</p>
+                            <p class="text-xs text-slate-500">Đề thi</p>
+                        </div>
+                        <div class="rounded-2xl bg-violet-50 p-4">
+                            <p class="text-2xl font-extrabold text-violet-700">10K+</p>
+                            <p class="text-xs text-slate-500">Câu hỏi</p>
+                        </div>
+                        <div class="rounded-2xl bg-cyan-50 p-4">
+                            <p class="text-2xl font-extrabold text-cyan-700">98%</p>
+                            <p class="text-xs text-slate-500">Ổn định</p>
+                        </div>
+                    </div>
+                    <div class="rounded-3xl bg-slate-900 p-5 text-white overflow-hidden relative">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-blue-500/30 rounded-full blur-2xl"></div>
+                        <p class="text-sm text-blue-100 mb-2">Bài thi đang diễn ra</p>
+                        <div class="flex items-end gap-2 mb-4">
+                            <span class="text-4xl font-extrabold">128</span>
+                            <span class="text-sm text-blue-100 pb-1">lượt làm bài</span>
+                        </div>
+                        <div class="h-3 rounded-full bg-white/15 overflow-hidden">
+                            <div class="h-full w-[72%] rounded-full bg-gradient-to-r from-blue-400 to-cyan-300"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-600" style="font-variation-settings:'FILL' 1;">task_alt</span>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">Tự động chấm</p>
+                                <p class="text-xs text-slate-500">Có kết quả ngay</p>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-orange-600" style="font-variation-settings:'FILL' 1;">shuffle</span>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">Sinh đề ngẫu nhiên</p>
+                                <p class="text-xs text-slate-500">Công bằng hơn</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS BAR -->
+<section class="relative z-20 max-w-[1180px] mx-4 md:mx-auto -mt-10 rounded-3xl bg-white/90 border border-outline-variant shadow-xl px-6 py-8 backdrop-blur">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="flex flex-col items-center">
+            <span class="text-3xl font-extrabold text-primary">1,200+</span>
+            <span class="text-sm text-on-surface-variant mt-1">Sinh viên</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="text-3xl font-extrabold text-primary">500+</span>
+            <span class="text-sm text-on-surface-variant mt-1">Đề thi</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="text-3xl font-extrabold text-primary">10,000+</span>
+            <span class="text-sm text-on-surface-variant mt-1">Câu hỏi</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="text-3xl font-extrabold text-primary">98%</span>
+            <span class="text-sm text-on-surface-variant mt-1">Độ chính xác</span>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-20 px-6 bg-surface">
+    <div class="max-w-[1280px] mx-auto">
+        <div class="text-center mb-14">
+            <span class="inline-block text-primary font-bold text-sm mb-3">TÍNH NĂNG NỔI BẬT</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-on-background mb-3">Tất cả công cụ cần thiết cho một kỳ thi hiện đại</h2>
+            <p class="text-on-surface-variant max-w-2xl mx-auto">Giao diện rõ ràng cho từng vai trò, thao tác nhanh và dữ liệu được tổ chức trực quan.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <a href="/Account/DangNhap" class="group bg-white p-8 rounded-3xl shadow-sm border border-outline-variant hover:-translate-y-3 hover:shadow-xl hover:border-primary/30 transition-all duration-300 cursor-pointer block">
+                <div class="w-16 h-16 rounded-2xl bg-primary-fixed flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                    <span class="material-symbols-outlined text-primary text-[34px]" style="font-variation-settings:'FILL' 1;">quiz</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-on-background mb-3">Sinh đề tự động</h3>
+                <p class="text-base text-on-surface-variant leading-relaxed">Tạo đề thi ngẫu nhiên từ ngân hàng câu hỏi, hạn chế trùng đề và đảm bảo công bằng cho từng sinh viên.</p>
+            </a>
+            <a href="/Account/DangNhap" class="group bg-white p-8 rounded-3xl shadow-sm border border-outline-variant hover:-translate-y-3 hover:shadow-xl hover:border-purple-300 transition-all duration-300 cursor-pointer block">
+                <div class="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                    <span class="material-symbols-outlined text-purple-600 text-[34px]" style="font-variation-settings:'FILL' 1;">timer</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-on-background mb-3">Phòng thi trực tuyến</h3>
+                <p class="text-base text-on-surface-variant leading-relaxed">Giao diện làm bài tập trung, đếm ngược rõ ràng và hỗ trợ nộp bài nhanh sau khi hoàn thành.</p>
+            </a>
+            <a href="/Account/DangNhap" class="group bg-white p-8 rounded-3xl shadow-sm border border-outline-variant hover:-translate-y-3 hover:shadow-xl hover:border-cyan-300 transition-all duration-300 cursor-pointer block">
+                <div class="w-16 h-16 rounded-2xl bg-cyan-50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                    <span class="material-symbols-outlined text-cyan-600 text-[34px]" style="font-variation-settings:'FILL' 1;">leaderboard</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-on-background mb-3">Báo cáo tức thì</h3>
+                <p class="text-base text-on-surface-variant leading-relaxed">Điểm số, số lượt thi và trạng thái bài làm được hiển thị bằng card, bảng và badge dễ quan sát.</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-20 px-6 bg-surface-container-low overflow-hidden">
+    <div class="max-w-[1180px] mx-auto">
+        <div class="text-center mb-14">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-on-background mb-3">Quy trình sử dụng</h2>
+            <p class="text-on-surface-variant">Từ ngân hàng câu hỏi đến kết quả chỉ trong vài bước.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+            <a href="/Account/DangNhap" class="group bg-white rounded-3xl p-7 border border-outline-variant shadow-sm hover:-translate-y-3 hover:shadow-xl hover:border-blue-300 transition-all duration-300 cursor-pointer block">
+                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl font-extrabold mb-5 group-hover:scale-110 transition-transform duration-300">1</div>
+                <h4 class="text-lg font-extrabold text-on-background mb-2">Tạo ngân hàng câu hỏi</h4>
+                <p class="text-base text-on-surface-variant leading-relaxed">Giảng viên nhập câu hỏi, phân loại theo môn học và chuẩn bị dữ liệu cho đề thi.</p>
+            </a>
+            <a href="/Account/DangNhap" class="group bg-white rounded-3xl p-7 border border-outline-variant shadow-sm hover:-translate-y-3 hover:shadow-xl hover:border-violet-300 transition-all duration-300 cursor-pointer block">
+                <div class="w-12 h-12 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-xl font-extrabold mb-5 group-hover:scale-110 transition-transform duration-300">2</div>
+                <h4 class="text-lg font-extrabold text-on-background mb-2">Sinh và mở đề thi</h4>
+                <p class="text-base text-on-surface-variant leading-relaxed">Cấu hình thời gian, số câu, trạng thái và để hệ thống tự tạo đề phù hợp.</p>
+            </a>
+            <a href="/Account/DangNhap" class="group bg-white rounded-3xl p-7 border border-outline-variant shadow-sm hover:-translate-y-3 hover:shadow-xl hover:border-cyan-300 transition-all duration-300 cursor-pointer block">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-600 text-white flex items-center justify-center text-xl font-extrabold mb-5 group-hover:scale-110 transition-transform duration-300">3</div>
+                <h4 class="text-lg font-extrabold text-on-background mb-2">Làm bài và xem kết quả</h4>
+                <p class="text-base text-on-surface-variant leading-relaxed">Sinh viên làm bài trực tuyến, hệ thống tự chấm và lưu kết quả để theo dõi.</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-6 bg-gradient-to-r from-primary to-primary-container text-center relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,.22),transparent_26rem)]"></div>
+    <div class="max-w-[680px] mx-auto flex flex-col items-center relative z-10">
+        <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-6">Sẵn sàng nâng cấp trải nghiệm thi?</h2>
+        <p class="text-lg text-blue-100 mb-10">
+            Bắt đầu với giao diện mới sinh động, dễ dùng và chuyên nghiệp hơn cho cả giảng viên lẫn sinh viên.
+        </p>
+        <a asp-controller="Account" asp-action="DangKy"
+           class="inline-flex items-center gap-2 text-primary bg-white hover:bg-blue-50 transition-colors px-10 py-3.5 rounded-full shadow-lg text-base font-extrabold">
+            Đăng ký miễn phí
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
+    </div>
+</section>

@@ -1,0 +1,181 @@
+@{
+    Layout = null;
+    var deThiGanDay = ViewBag.DeThiGanDay as List<WebsiteSinhDeTuDong.Models.DeThi> ?? new();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trang chủ - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                "primary": "#00288e", "primary-container": "#1e40af",
+                "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+                "on-surface-variant": "#444653", "outline": "#757684",
+                "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                "error-container": "#ffdad6", "surface-variant": "#e3e1eb",
+            }}}
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Trang chủ</h1>
+            <div class="flex items-center gap-3">
+                <span class="hidden md:block text-sm text-on-surface-variant">Xin chào, <strong>@ViewBag.UserName</strong></span>
+                <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-bold flex items-center justify-center text-sm shrink-0">
+                    @(ViewBag.UserName?.ToString().Length > 0 ? ViewBag.UserName.ToString().Substring(0, 1).ToUpper() : "G")
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto space-y-6">
+
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-primary to-primary-container rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-lg">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl pointer-events-none"></div>
+                <div class="relative z-10">
+                    <h2 class="text-xl md:text-2xl font-bold mb-1">Chào mừng, @ViewBag.UserName! 👋</h2>
+                    <p class="text-sm text-blue-200">Quản lý câu hỏi, đề thi và theo dõi kết quả sinh viên.</p>
+                </div>
+                <div class="relative z-10 mt-4 flex gap-3 flex-wrap">
+                    <a asp-controller="GiangVien" asp-action="TaoDeThi"
+                       class="bg-white text-primary text-sm font-semibold px-5 py-2 rounded-full hover:bg-blue-50 transition-colors inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">add</span> Tạo đề thi mới
+                    </a>
+                    <a asp-controller="GiangVien" asp-action="NganHangCauHoi"
+                       class="bg-white/20 text-white text-sm font-semibold px-5 py-2 rounded-full hover:bg-white/30 transition-colors inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">database</span> Ngân hàng câu hỏi
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant p-4 flex flex-col gap-2 shadow-sm">
+                    <div class="p-2 bg-blue-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">quiz</span>
+                    </div>
+                    <p class="text-2xl font-bold text-on-surface">@ViewBag.TongCauHoi</p>
+                    <p class="text-xs text-on-surface-variant">Tổng câu hỏi</p>
+                </div>
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant p-4 flex flex-col gap-2 shadow-sm">
+                    <div class="p-2 bg-purple-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-purple-600" style="font-variation-settings:'FILL' 1;">description</span>
+                    </div>
+                    <p class="text-2xl font-bold text-on-surface">@ViewBag.TongDeThi</p>
+                    <p class="text-xs text-on-surface-variant">Tổng đề thi</p>
+                </div>
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant p-4 flex flex-col gap-2 shadow-sm">
+                    <div class="p-2 bg-green-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-green-600" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                    </div>
+                    <p class="text-2xl font-bold text-on-surface">@ViewBag.DeThiActive</p>
+                    <p class="text-xs text-on-surface-variant">Đề đang hoạt động</p>
+                </div>
+                <div class="dash-card bg-white rounded-2xl border border-outline-variant p-4 flex flex-col gap-2 shadow-sm">
+                    <div class="p-2 bg-yellow-50 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-yellow-600" style="font-variation-settings:'FILL' 1;">assignment</span>
+                    </div>
+                    <p class="text-2xl font-bold text-on-surface">@ViewBag.TongBaiThi</p>
+                    <p class="text-xs text-on-surface-variant">Tổng bài đã nộp</p>
+                </div>
+            </div>
+
+            <!-- Đề thi gần đây -->
+            <div class="bg-white rounded-2xl border border-outline-variant shadow-sm p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">history</span>
+                        Đề thi gần đây
+                    </h3>
+                    <a asp-controller="GiangVien" asp-action="QuanLyDeThi" class="text-xs text-primary hover:underline font-medium">Xem tất cả →</a>
+                </div>
+                @if (deThiGanDay.Any())
+                {
+                    <div class="space-y-3">
+                        @foreach (var de in deThiGanDay)
+                        {
+                            <div class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg border border-outline-variant">
+                                <div>
+                                    <p class="text-sm font-medium text-on-surface">@de.TenDeThi</p>
+                                    <p class="text-xs text-on-surface-variant">@(de.MonHoc?.TenMonHoc ?? "—") · @de.SoCau câu · @de.ThoiGianPhut phút</p>
+                                </div>
+                                <span class="flex items-center gap-1 w-fit px-2.5 py-1 rounded-full text-xs font-semibold border
+                                    @(de.IsActive ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-500 border-gray-200")">
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">
+                                        @(de.IsActive ? "check_circle" : "lock")
+                                    </span>
+                                    @(de.IsActive ? "Đang mở" : "Đã khóa")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-8 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[40px] block mb-2 opacity-30">description</span>
+                        <p class="text-sm">Chưa có đề thi nào.</p>
+                        <a asp-controller="GiangVien" asp-action="TaoDeThi" class="mt-2 inline-block text-sm text-primary hover:underline">Tạo đề thi ngay →</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+    @await Html.PartialAsync("_ToastDangNhap")
+</body>
+</html>

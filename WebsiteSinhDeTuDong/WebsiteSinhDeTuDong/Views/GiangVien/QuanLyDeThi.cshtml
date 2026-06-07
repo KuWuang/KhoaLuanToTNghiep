@@ -1,0 +1,273 @@
+@model List<WebsiteSinhDeTuDong.Models.DeThi>
+@{
+    Layout = null;
+    var danhSachMonHoc = ViewBag.DanhSachMonHoc as List<WebsiteSinhDeTuDong.Models.MonHoc> ?? new();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý đề thi - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            "primary": "#00288e", "primary-container": "#1e40af",
+            "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+            "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+            "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+            "on-surface-variant": "#444653", "outline": "#757684",
+            "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+            "error-container": "#ffdad6", "surface-variant": "#e3e1eb",
+        }}}}
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from { transform: translateX(60px); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar-open .sidebar-panel {
+                transform: translateX(0);
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+    @await Html.PartialAsync("_SidebarGiangVien")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Quản lý đề thi</h1>
+            <a asp-controller="GiangVien" asp-action="TaoDeThi"
+               class="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90">
+                <span class="material-symbols-outlined text-[18px]">add</span> Tạo mới
+            </a>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto space-y-4">
+            @if (TempData["Success"] != null)
+            {
+                <div class="px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">check_circle</span> @TempData["Success"]
+                </div>
+            }
+
+            <!-- Bộ lọc -->
+            <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm">
+                <form method="get" class="flex flex-wrap gap-3 items-center">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                        <input type="text" name="keyword" value="@ViewBag.Keyword"
+                               placeholder="Tìm kiếm đề thi..."
+                               class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <select name="monHocId" class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[160px]">
+                        <option value="">Tất cả môn học</option>
+                        @foreach (var mon in danhSachMonHoc)
+                        {
+                            <option value="@mon.Id" selected="@(ViewBag.MonHocId != null && (int)ViewBag.MonHocId == mon.Id ? "selected" : null)">@mon.TenMonHoc</option>
+                        }
+                    </select>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:opacity-90">Lọc</button>
+                    <a asp-action="QuanLyDeThi" class="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm hover:bg-surface-variant">Xóa lọc</a>
+                </form>
+            </div>
+
+            <!-- Bảng -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">STT</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Tên đề thi</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Môn học</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Số câu</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Thời gian</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Trạng thái</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Ngày tạo</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant text-right pr-16">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                int stt = 1;
+                                foreach (var de in Model)
+                                {
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-4 py-3 text-on-surface-variant">@stt</td>
+                                        <td class="px-4 py-3 font-medium text-on-surface">@de.TenDeThi</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@(de.MonHoc?.TenMonHoc ?? "—")</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@de.SoCau câu</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@de.ThoiGianPhut phút</td>
+                                        <td class="px-4 py-3">
+                                            <span class="flex items-center gap-1 w-fit px-2.5 py-1 rounded-full text-xs font-semibold border
+                                                @(de.IsActive ? "bg-green-50 text-green-700 border-green-200" : "bg-gray-100 text-gray-500 border-gray-200")">
+                                                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">
+                                                    @(de.IsActive ? "check_circle" : "lock")
+                                                </span>
+                                                @(de.IsActive ? "Đang mở" : "Đã khóa")
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@de.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                        <td class="px-4 py-3 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <form method="post" asp-action="ToggleActive" style="display:inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@de.Id" />
+                                                    <button type="button" onclick="confirmToggle(this.closest('form'), @(de.IsActive ? "true" : "false"))"
+                                                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
+                                                            @(de.IsActive ? "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100" : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200")"
+                                                            title="@(de.IsActive ? "Khóa đề thi" : "Mở đề thi")">
+                                                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">
+                                                            @(de.IsActive ? "lock_open" : "lock")
+                                                        </span>
+                                                        @(de.IsActive ? "Đang mở" : "Đã khóa")
+                                                    </button>
+                                                </form>
+                                                <form method="post" asp-action="XoaDeThi" style="display:inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@de.Id" />
+                                                    <button type="button" onclick="confirmXoa(this.closest('form'))"
+                                                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+                                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    stt++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="px-4 py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">description</span>
+                                        <p>Chưa có đề thi nào</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-3 border-t border-outline-variant text-sm text-on-surface-variant">
+                    Tổng: <strong>@(Model?.Count ?? 0)</strong> đề thi
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        function openSidebar() {
+            document.body.classList.add('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').style.display = 'none';
+        }
+
+        function showPopupConfirm(message, onConfirm) {
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);">' +
+                    '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;font-family:Plus Jakarta Sans,sans-serif;">Xác nhận</p>' +
+                    '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;font-family:Plus Jakarta Sans,sans-serif;">' + message + '</p>' +
+                    '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                        '<button id="_popCancel" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;">Hủy</button>' +
+                        '<button id="_popOk" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Xác nhận</button>' +
+                    '</div>' +
+                '</div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#_popOk').onclick = function () { overlay.remove(); onConfirm(); };
+            overlay.querySelector('#_popCancel').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+
+        function confirmXoa(formEl) {
+            showPopupConfirm('Bạn có chắc muốn xóa đề thi này không?', function () {
+                formEl.submit();
+            });
+        }
+
+        function confirmToggle(formEl, isActive) {
+            var msg = isActive ? 'Bạn có chắc muốn đóng đề thi này không?' : 'Bạn có chắc muốn mở đề thi này không?';
+            showPopupConfirm(msg, function () {
+                formEl.submit();
+            });
+        }
+    </script>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : type === 'warning'
+                    ? 'background:#fffbeb;border-color:#fde68a;color:#b45309;'
+                    : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : type === 'warning' ? '#d97706' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Hỗ trợ";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hỗ trợ - QUIZPRO ACADEMY</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                "primary": "#00288e", "primary-container": "#1e40af",
+                "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                "on-surface-variant": "#444653", "outline": "#757684",
+                "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                "error-container": "#ffdad6",
+            }}}
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+
+    @await Html.PartialAsync("~/Views/Shared/_SidebarSinhVien.cshtml")
+
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center gap-3 px-4 md:px-6">
+            <button class="md:hidden p-2 rounded-lg hover:bg-surface-container" onclick="openSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Hỗ trợ</h1>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[900px] w-full mx-auto space-y-6">
+
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-primary to-primary-container rounded-2xl p-6 text-white">
+                <h2 class="text-xl font-bold mb-1">Trung tâm hỗ trợ</h2>
+                <p class="text-blue-200 text-sm">Chúng tôi luôn sẵn sàng hỗ trợ bạn trong quá trình học tập và thi cử.</p>
+            </div>
+
+            <!-- FAQ -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm p-5">
+                <h3 class="font-semibold text-on-surface mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">help</span>
+                    Câu hỏi thường gặp
+                </h3>
+                <div class="space-y-3" id="faqList">
+                    @{
+                        var faqs = new[] {
+                                        ("Làm thế nào để vào thi?", "Vào mục 'Kỳ thi', chọn đề thi muốn tham gia rồi bấm 'Vào thi'. Hệ thống sẽ tự động bắt đầu đếm ngược thời gian."),
+                                        ("Bài thi có tự động nộp không?", "Có. Khi hết thời gian quy định, hệ thống sẽ tự động nộp bài và chấm điểm cho bạn."),
+                                        ("Tôi có thể xem lại đáp án sau khi thi không?", "Có. Sau khi nộp bài, bạn vào mục 'Kết quả' rồi chọn 'Xem chi tiết' để xem từng câu đúng/sai."),
+                                        ("Tôi có thể làm bài nhiều lần không?", "Có. Bạn có thể thi lại bất kỳ đề thi nào, kết quả sẽ được lưu riêng từng lần."),
+                                        ("Đề thi ngẫu nhiên có nghĩa là gì?", "Mỗi lần thi, hệ thống sẽ rút ngẫu nhiên câu hỏi từ ngân hàng câu hỏi, đảm bảo tính đa dạng.")
+                                        };
+                    }
+                    @foreach (var (q, a) in faqs)
+                    {
+                        <div class="border border-outline-variant rounded-lg overflow-hidden">
+                            <button class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-surface-container transition-colors"
+                                    onclick="toggleFaq(this)">
+                                <span class="text-sm font-medium text-on-surface">@q</span>
+                                <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0 transition-transform">expand_more</span>
+                            </button>
+                            <div class="hidden px-4 pb-4 pt-1 text-sm text-on-surface-variant">@a</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl border border-outline-variant shadow-sm p-5 text-center">
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">mail</span>
+                    </div>
+                    <p class="font-semibold text-sm text-on-surface">Email hỗ trợ</p>
+                    <p class="text-xs text-on-surface-variant mt-1">support@quizpro.edu.vn</p>
+                </div>
+                <div class="bg-white rounded-xl border border-outline-variant shadow-sm p-5 text-center">
+                    <div class="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <span class="material-symbols-outlined text-green-600" style="font-variation-settings:'FILL' 1;">call</span>
+                    </div>
+                    <p class="font-semibold text-sm text-on-surface">Điện thoại</p>
+                    <p class="text-xs text-on-surface-variant mt-1">0234 567 890</p>
+                </div>
+                <div class="bg-white rounded-xl border border-outline-variant shadow-sm p-5 text-center">
+                    <div class="w-12 h-12 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <span class="material-symbols-outlined text-yellow-600" style="font-variation-settings:'FILL' 1;">schedule</span>
+                    </div>
+                    <p class="font-semibold text-sm text-on-surface">Giờ làm việc</p>
+                    <p class="text-xs text-on-surface-variant mt-1">T2 – T6: 7:30 – 17:00</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function openSidebar() { document.getElementById('sidebarPanel').style.transform = 'translateX(0)'; document.getElementById('sidebarOverlay').classList.remove('hidden'); }
+        function closeSidebar() { document.getElementById('sidebarPanel').style.transform = ''; document.getElementById('sidebarOverlay').classList.add('hidden'); }
+        function toggleFaq(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = '';
+            }
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

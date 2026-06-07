@@ -1,0 +1,872 @@
+@model List<WebsiteSinhDeTuDong.Models.CauHoi>
+@{
+    ViewData["Title"] = "Ngân hàng câu hỏi";
+    Layout = null;
+    var danhSachMonHoc = ViewBag.DanhSachMonHoc as List<WebsiteSinhDeTuDong.Models.MonHoc> ?? new();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Ngân hàng câu hỏi - QuizPro Academy</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e", "primary-container": "#1e40af",
+                        "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                        "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                        "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653", "outline": "#757684",
+                        "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                        "error-container": "#ffdad6", "on-error-container": "#93000a",
+                        "secondary-container": "#e0e3e5", "on-secondary-container": "#626567",
+                        "surface-tint": "#3755c3",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== MODAL FIX ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+            .modal-overlay.is-open {
+                display: flex;
+            }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="text-on-surface antialiased min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    @await Html.PartialAsync("~/Views/GiangVien/_SidebarGiangVien.cshtml")
+
+    <!-- MAIN -->
+    <main class="flex-1 md:ml-[280px] p-6">
+        <div class="max-w-[1300px] mx-auto">
+
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-on-surface">Ngân hàng câu hỏi</h1>
+                    <p class="text-sm text-on-surface-variant mt-1">Quản lý, tạo mới và tổ chức câu hỏi cho các kỳ thi.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openAiModal()"
+                            class="flex items-center gap-2 bg-purple-600 text-white px-5 py-2.5 rounded-lg hover:opacity-90 text-sm font-semibold shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                        AI sinh câu hỏi
+                    </button>
+                    <button onclick="openAddModal()"
+                            class="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg hover:opacity-90 text-sm font-semibold shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">add</span>
+                        Thêm câu hỏi
+                    </button>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2 justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                        @TempData["Success"]
+                    </div>
+                    <button onclick="goToTaoDeThi()" class="bg-purple-600 text-white px-4 py-1.5 rounded-lg hover:opacity-90 text-xs font-semibold flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">edit</span>
+                        Tạo đề thi ngay
+                    </button>
+                </div>
+            }
+
+            <!-- Bộ lọc -->
+            <div class="bg-white rounded-xl border border-outline-variant p-4 mb-5 shadow-sm">
+                <form method="get" asp-action="NganHangCauHoi" class="flex flex-wrap gap-3 items-center">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                        <input type="text" name="keyword" value="@ViewBag.Keyword"
+                               placeholder="Tìm kiếm nội dung câu hỏi..."
+                               class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                    </div>
+                    <select name="monHocId" class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[160px]">
+                        <option value="">Tất cả môn học</option>
+                        @foreach (var mon in danhSachMonHoc)
+                        {
+                            <option value="@mon.Id" selected="@(ViewBag.MonHocId != null && (int)ViewBag.MonHocId == mon.Id ? "selected" : null)">@mon.TenMonHoc</option>
+                        }
+                    </select>
+                    <select name="mucDo" class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[140px]">
+                        <option value="">Tất cả độ khó</option>
+                        <option value="de" selected="@(ViewBag.MucDo == "de" ? "selected" : null)">Dễ</option>
+                        <option value="trungbinh" selected="@(ViewBag.MucDo == "trungbinh" ? "selected" : null)">Trung bình</option>
+                        <option value="kho" selected="@(ViewBag.MucDo == "kho" ? "selected" : null)">Khó</option>
+                    </select>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:opacity-90 transition-opacity">Lọc</button>
+                    <a asp-action="NganHangCauHoi" class="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm hover:bg-surface-variant transition-colors">Xóa lọc</a>
+                </form>
+            </div>
+
+            <!-- Bảng dữ liệu -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant w-12">STT</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant min-w-[300px]">Nội dung câu hỏi</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Môn học</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Độ khó</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Đáp án đúng</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Ngày tạo</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant text-right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                int stt = 1;
+                                foreach (var cau in Model)
+                                {
+                                    string mucDoLabel, mucDoColor;
+                                    if (cau.MucDo == "de") { mucDoLabel = "Dễ"; mucDoColor = "bg-blue-50 text-blue-700 border-blue-200"; }
+                                    else if (cau.MucDo == "kho") { mucDoLabel = "Khó"; mucDoColor = "bg-red-50 text-red-700 border-red-200"; }
+                                    else { mucDoLabel = "Trung bình"; mucDoColor = "bg-yellow-50 text-yellow-700 border-yellow-200"; }
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-4 py-3 text-on-surface-variant">@stt</td>
+                                        <td class="px-4 py-3">
+                                            <div class="max-w-[400px] truncate font-medium" title="@cau.NoiDung">
+                                                @cau.NoiDung
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@(cau.MonHoc?.TenMonHoc ?? "—")</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full border text-xs font-bold @mucDoColor">
+                                                @mucDoLabel
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold">
+                                                @cau.DapAnDung
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@cau.NgayTao.ToString("dd/MM/yyyy")</td>
+                                        <td class="px-4 py-3 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button onclick="openEditModal(@cau.Id)"
+                                                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                                                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                                                    Sửa
+                                                </button>
+                                                <form method="post" asp-action="XoaCauHoi" style="display:inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@cau.Id" />
+                                                    <button type="button"
+                                                            onclick="confirmXoaCauHoi(this.closest('form'))"
+                                                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+                                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    stt++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="px-4 py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">quiz</span>
+                                        <p class="font-medium">Chưa có câu hỏi nào</p>
+                                        <p class="text-xs mt-1">Nhấn "Thêm câu hỏi" để bắt đầu</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-3 border-t border-outline-variant text-sm text-on-surface-variant flex items-center justify-between flex-wrap gap-2">
+                    <span>Tổng: <strong>@(ViewBag.TongSo ?? Model?.Count ?? 0)</strong> câu hỏi</span>
+                    @if (ViewBag.TongTrang != null && (int)ViewBag.TongTrang > 1)
+                    {
+                        <div class="flex gap-1 flex-wrap">
+                            @for (int p = 1; p <= (int)ViewBag.TongTrang; p++)
+                            {
+                                <a href="?keyword=@ViewBag.Keyword&monHocId=@ViewBag.MonHocId&mucDo=@ViewBag.MucDo&trang=@p"
+                                   class="px-3 py-1 rounded-lg border text-xs @(p == (int)ViewBag.Trang ? "bg-primary text-white border-primary" : "border-outline-variant hover:bg-surface-container")">
+                                    @p
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL THÊM -->
+    <div id="addModal" class="modal-overlay">
+        <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-outline-variant">
+                <h2 class="text-lg font-bold">Thêm câu hỏi mới</h2>
+                <button onclick="closeAddModal()" class="p-1 hover:bg-surface-variant rounded-lg">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form method="post" asp-action="ThemCauHoi" class="p-6 space-y-4">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nội dung câu hỏi <span class="text-error">*</span></label>
+                    <textarea name="noiDung" rows="3" required
+                              class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                              placeholder="Nhập nội dung câu hỏi..."></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Môn học <span class="text-error">*</span></label>
+                        <select name="monHocId" required class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                            <option value="">-- Chọn môn học --</option>
+                            @foreach (var mon in danhSachMonHoc)
+                            {
+                                <option value="@mon.Id">@mon.TenMonHoc</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Độ khó</label>
+                        <select name="mucDo" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                            <option value="de">Dễ</option>
+                            <option value="trungbinh" selected>Trung bình</option>
+                            <option value="kho">Khó</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án A <span class="text-error">*</span></label>
+                        <input type="text" name="dapAnA" required class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án B <span class="text-error">*</span></label>
+                        <input type="text" name="dapAnB" required class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án C</label>
+                        <input type="text" name="dapAnC" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án D</label>
+                        <input type="text" name="dapAnD" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Đáp án đúng <span class="text-error">*</span></label>
+                    <select name="dapAnDung" required class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Giải thích (tùy chọn)</label>
+                    <textarea name="giaiThich" rows="2"
+                              class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary"
+                              placeholder="Giải thích đáp án..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-primary text-white py-2.5 rounded-lg text-sm font-semibold hover:opacity-90">Lưu câu hỏi</button>
+                    <button type="button" onclick="closeAddModal()" class="flex-1 border border-outline-variant text-on-surface-variant py-2.5 rounded-lg text-sm hover:bg-surface-variant">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA -->
+    <div id="editModal" class="modal-overlay">
+        <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-outline-variant">
+                <h2 class="text-lg font-bold">Chỉnh sửa câu hỏi</h2>
+                <button onclick="closeEditModal()" class="p-1 hover:bg-surface-variant rounded-lg">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form method="post" asp-action="SuaCauHoi" class="p-6 space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editId" name="id" />
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nội dung câu hỏi <span class="text-error">*</span></label>
+                    <textarea id="editNoiDung" name="noiDung" rows="3" required
+                              class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Môn học</label>
+                        <select id="editMonHocId" name="monHocId" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                            @foreach (var mon in danhSachMonHoc)
+                            {
+                                <option value="@mon.Id">@mon.TenMonHoc</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Độ khó</label>
+                        <select id="editMucDo" name="mucDo" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                            <option value="de">Dễ</option>
+                            <option value="trungbinh">Trung bình</option>
+                            <option value="kho">Khó</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án A</label>
+                        <input type="text" id="editDapAnA" name="dapAnA" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án B</label>
+                        <input type="text" id="editDapAnB" name="dapAnB" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án C</label>
+                        <input type="text" id="editDapAnC" name="dapAnC" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Đáp án D</label>
+                        <input type="text" id="editDapAnD" name="dapAnD" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Đáp án đúng</label>
+                    <select id="editDapAnDung" name="dapAnDung" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Giải thích</label>
+                    <textarea id="editGiaiThich" name="giaiThich" rows="2"
+                              class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary"></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-primary text-white py-2.5 rounded-lg text-sm font-semibold hover:opacity-90">Cập nhật</button>
+                    <button type="button" onclick="closeEditModal()" class="flex-1 border border-outline-variant text-on-surface-variant py-2.5 rounded-lg text-sm hover:bg-surface-variant">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openAddModal() { document.getElementById('addModal').classList.add('is-open'); }
+        function closeAddModal() { document.getElementById('addModal').classList.remove('is-open'); }
+
+        async function openEditModal(id) {
+            try {
+                const res = await fetch(`/GiangVien/GetCauHoiById?id=${id}`);
+                const d = await res.json();
+                if (!d) return;
+                document.getElementById('editId').value        = id;
+                document.getElementById('editNoiDung').value   = d.noiDung;
+                document.getElementById('editMonHocId').value  = d.monHocId;
+                document.getElementById('editMucDo').value     = d.mucDo;
+                document.getElementById('editDapAnA').value    = d.dapAnA;
+                document.getElementById('editDapAnB').value    = d.dapAnB;
+                document.getElementById('editDapAnC').value    = d.dapAnC || '';
+                document.getElementById('editDapAnD').value    = d.dapAnD || '';
+                document.getElementById('editDapAnDung').value = d.dapAnDung;
+                document.getElementById('editGiaiThich').value = d.giaiThich || '';
+                document.getElementById('editModal').classList.add('is-open');
+            } catch (e) {
+                alert('Không tải được dữ liệu câu hỏi!');
+            }
+        }
+        function closeEditModal() { document.getElementById('editModal').classList.remove('is-open'); }
+
+        async function openEditModal(id) {
+            try {
+                const res = await fetch(`/GiangVien/GetCauHoiById?id=${id}`);
+                const d = await res.json();
+                if (!d) return;
+                document.getElementById('editId').value        = id;
+                document.getElementById('editNoiDung').value   = d.noiDung;
+                document.getElementById('editMonHocId').value  = d.monHocId;
+                document.getElementById('editMucDo').value     = d.mucDo;
+                document.getElementById('editDapAnA').value    = d.dapAnA;
+                document.getElementById('editDapAnB').value    = d.dapAnB;
+                document.getElementById('editDapAnC').value    = d.dapAnC || '';
+                document.getElementById('editDapAnD').value    = d.dapAnD || '';
+                document.getElementById('editDapAnDung').value = d.dapAnDung;
+                document.getElementById('editGiaiThich').value = d.giaiThich || '';
+                document.getElementById('editModal').classList.add('is-open');
+            } catch (e) {
+                alert('Không tải được dữ liệu câu hỏi!');
+            }
+        }
+        function closeEditModal() { document.getElementById('editModal').classList.remove('is-open'); }
+
+        ['addModal','editModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('is-open');
+            });
+        });
+
+        function openSidebar() {
+            document.getElementById('sidebarPanel').style.transform = 'translateX(0)';
+            document.getElementById('sidebarOverlay').classList.remove('hidden');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebarPanel').style.transform = '';
+            document.getElementById('sidebarOverlay').classList.add('hidden');
+        }
+
+        // ===== AI MODAL =====
+        let aiCauHoiList = [];
+        let aiMonHocId = 0;
+
+        function openAiModal() { document.getElementById('aiModal').classList.add('is-open'); }
+        function closeAiModal() {
+            document.getElementById('aiModal').classList.remove('is-open');
+            showStep1();
+        }
+        function closeAiModalAndReload() {
+            closeAiModal();
+            window.location.reload();
+        }
+
+        function onFileSelected(input) {
+            const file = input.files[0];
+            if (file) {
+                document.getElementById('aiFileName').textContent = '✓ ' + file.name;
+                document.getElementById('aiFileName').classList.remove('hidden');
+            }
+        }
+
+        function showStep1() {
+            document.getElementById('aiStep1').classList.remove('hidden');
+            document.getElementById('aiStep2').classList.add('hidden');
+            document.getElementById('aiLoading').classList.add('hidden');
+            document.getElementById('aiSuccess').classList.add('hidden');
+            document.getElementById('aiError').classList.add('hidden');
+        }
+
+        async function startAiGenerate() {
+            const monHocId = document.getElementById('aiMonHocId').value;
+            const soCau = document.getElementById('aiSoCau').value;
+            const fileInput = document.getElementById('aiFile');
+            const errorEl = document.getElementById('aiError');
+
+            errorEl.classList.add('hidden');
+
+            if (!monHocId) { errorEl.textContent = 'Vui lòng chọn môn học!'; errorEl.classList.remove('hidden'); return; }
+            if (!fileInput.files[0]) { errorEl.textContent = 'Vui lòng chọn file!'; errorEl.classList.remove('hidden'); return; }
+
+            // Hiện loading
+            document.getElementById('aiStep1').classList.add('hidden');
+            document.getElementById('aiLoading').classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('monHocId', monHocId);
+            formData.append('soCau', soCau);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+            try {
+                const response = await fetch('/GiangVien/AiSinhCauHoi', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                document.getElementById('aiLoading').classList.add('hidden');
+
+                if (data.success) {
+                    aiCauHoiList = data.cauHoiList;
+                    aiMonHocId = data.monHocId;
+                    renderAiPreview();
+                    document.getElementById('aiStep2').classList.remove('hidden');
+                } else {
+                    document.getElementById('aiStep1').classList.remove('hidden');
+                    errorEl.textContent = data.message;
+                    errorEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                document.getElementById('aiLoading').classList.add('hidden');
+                document.getElementById('aiStep1').classList.remove('hidden');
+                errorEl.textContent = 'Lỗi kết nối: ' + err.message;
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function renderAiPreview() {
+            const container = document.getElementById('aiPreviewList');
+            const mucDoLabels = { 'de': '🟢 Dễ', 'trungbinh': '🟡 Trung bình', 'kho': '🔴 Khó' };
+
+            container.innerHTML = aiCauHoiList.map((cau, idx) => `
+                <div class="bg-white border border-outline-variant rounded-xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold text-primary bg-blue-50 px-2 py-0.5 rounded-full">Câu ${idx + 1}</span>
+                        <select onchange="aiCauHoiList[${idx}].mucDo = this.value"
+                                class="text-xs border border-outline-variant rounded px-2 py-0.5 focus:outline-none focus:border-primary">
+                            <option value="de" ${cau.mucDo === 'de' ? 'selected' : ''}>🟢 Dễ</option>
+                            <option value="trungbinh" ${cau.mucDo === 'trungbinh' ? 'selected' : ''}>🟡 Trung bình</option>
+                            <option value="kho" ${cau.mucDo === 'kho' ? 'selected' : ''}>🔴 Khó</option>
+                        </select>
+                    </div>
+                    <textarea class="w-full text-sm font-medium text-on-surface border border-outline-variant rounded-lg px-3 py-2 focus:outline-none focus:border-primary"
+                              rows="2" onchange="aiCauHoiList[${idx}].noiDung = this.value">${escHtml(cau.noiDung)}</textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${['A','B','C','D'].map(k => {
+                            const field = 'dapAn' + k;
+                            const val = cau[field] || '';
+                            const isCorrect = cau.dapAnDung === k;
+                            return `<div class="flex items-center gap-2 p-2 rounded-lg border cursor-pointer ${isCorrect ? 'border-green-300 bg-green-50' : 'border-outline-variant'}"
+                                        onclick="aiCauHoiList[${idx}].dapAnDung='${k}'; renderAiPreview()" title="Nhấn để chọn đáp án đúng">
+                                <span class="w-6 h-6 rounded-full ${isCorrect ? 'bg-green-600 text-white' : 'bg-surface-container text-on-surface-variant'} flex items-center justify-center text-xs font-bold shrink-0">${k}</span>
+                                <input type="text" value="${escHtml(val)}"
+                                       class="flex-1 text-xs bg-transparent border-none outline-none"
+                                       onclick="event.stopPropagation()"
+                                       onchange="aiCauHoiList[${idx}].${field} = this.value" />
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <button type="button"
+                                onclick="xoaCauHoiAi(${idx})"
+                                class="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition text-xs">
+                            <span class="material-symbols-outlined text-sm">delete</span>
+                            Xóa câu này
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="text-on-surface-variant">Đáp án đúng:</span>
+                        <select onchange="aiCauHoiList[${idx}].dapAnDung = this.value; renderAiPreview()"
+                                class="border border-outline-variant rounded px-2 py-0.5 focus:outline-none focus:border-primary font-bold text-green-700">
+                            ${['A','B','C','D'].map(k => `<option value="${k}" ${cau.dapAnDung === k ? 'selected' : ''}>${k}</option>`).join('')}
+                        </select>
+                        <span class="text-on-surface-variant ml-2">Giải thích:</span>
+                        <input type="text" value="${escHtml(cau.giaiThich || '')}"
+                               class="flex-1 border border-outline-variant rounded px-2 py-0.5 text-xs focus:outline-none focus:border-primary"
+                               onchange="aiCauHoiList[${idx}].giaiThich = this.value" />
+                        
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function xoaCauHoiAi(idx) {
+            document.getElementById('xoaAiCauSo').textContent = idx + 1;
+            document.getElementById('xoaAiModal').classList.add('is-open');
+            document.getElementById('xoaAiModal').dataset.idx = idx;
+        }
+
+        function xacNhanXoaAi() {
+            const idx = parseInt(document.getElementById('xoaAiModal').dataset.idx);
+            aiCauHoiList.splice(idx, 1);
+            renderAiPreview();
+            document.getElementById('xoaAiModal').classList.remove('is-open');
+        }
+
+        function escHtml(str) {
+            return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        async function luuTatCaCauHoi() {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            try {
+                const response = await fetch('/GiangVien/LuuCauHoiAi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ monHocId: parseInt(aiMonHocId), cauHoiList: aiCauHoiList })
+                });
+                const data = await response.json();
+                        if (data.success) {
+            aiCauHoiList = data.cauHoiList || [];
+            aiMonHocId = data.monHocId || 0;
+
+            const successMsg = `Đã lưu ${data.saved} câu hỏi vào ngân hàng thành công!`;
+            const successDiv = document.getElementById('aiSuccess');
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'flex gap-3';
+            buttonContainer.innerHTML = `
+                <button onclick="closeAiModalAndReload()" class="flex-1 bg-primary text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90">
+                    Xem ngân hàng câu hỏi
+                </button>
+                <button onclick="goToTaoDeThi(${data.monHocId}, '${(data.lastAiCauHoiIds || []).join(',')}')" class="flex-1 bg-purple-600 text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90">
+                    Tạo đề thi ngay
+                </button>
+            `;
+
+            // Gán innerHTML TRƯỚC rồi appendChild SAU — không dùng getElementById sau khi rebuild
+            successDiv.innerHTML = `
+                <span class="material-symbols-outlined text-[56px] text-green-500 block mb-3" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                <h3 class="text-xl font-bold text-on-surface mb-1">Lưu thành công!</h3>
+                <p class="text-sm text-on-surface-variant mb-6">${successMsg}</p>
+            `;
+            successDiv.appendChild(buttonContainer);
+
+            document.getElementById('aiStep2').classList.add('hidden');
+            document.getElementById('aiSuccess').classList.remove('hidden');
+        } else {
+                    alert('Lỗi khi lưu: ' + (data.message || 'Unknown error'));
+                }
+            } catch (err) {
+                alert('Lỗi kết nối: ' + err.message);
+            }
+        }
+
+        function goToTaoDeThi(monHocId, cauHoiIds) {
+            if (monHocId && cauHoiIds) {
+                window.location.href = `/GiangVien/TaoDeThi?monHocId=${monHocId}&cauHoiIds=${cauHoiIds}`;
+            } else {
+                window.location.href = '/GiangVien/TaoDeThi';
+            }
+        }
+
+        document.getElementById('aiModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('is-open');
+        });
+
+        function showPopupConfirm(message, onConfirm) {
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);">' +
+                '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;font-family:Plus Jakarta Sans,sans-serif;">Xác nhận</p>' +
+                '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;font-family:Plus Jakarta Sans,sans-serif;">' + message + '</p>' +
+                '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                '<button id="_popCancel" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;">Hủy</button>' +
+                '<button id="_popOk" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Xác nhận</button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#_popOk').onclick = function () { overlay.remove(); onConfirm(); };
+            overlay.querySelector('#_popCancel').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+
+        function confirmXoaCauHoi(formEl) {
+            showPopupConfirm('Bạn có chắc muốn xóa câu hỏi này không?', function () {
+                formEl.submit();
+            });
+        }
+
+        function xoaCauHoiAi(idx) {
+            showPopupConfirm(`Bạn có chắc muốn xóa Câu ${idx + 1} không?`, function () {
+                aiCauHoiList.splice(idx, 1);
+                renderAiPreview();
+                showToast('Đã xóa câu hỏi thành công!', 'success');
+            });
+        }
+    </script>
+
+    <!-- MODAL AI SINH CÂU HỎI -->
+    <div id="aiModal" class="modal-overlay">
+        <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-outline-variant">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-purple-600">auto_awesome</span>
+                    AI sinh câu hỏi từ tài liệu
+                </h2>
+                <button onclick="closeAiModal()" class="p-1 hover:bg-surface-variant rounded-lg">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Bước 1: Upload file -->
+            <div id="aiStep1" class="p-6 space-y-4">
+                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 text-sm text-purple-700 flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">info</span>
+                    <span>Upload file PDF hoặc DOCX, AI sẽ đọc nội dung và tự động sinh câu hỏi trắc nghiệm.</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Môn học <span class="text-error">*</span></label>
+                        <select id="aiMonHocId" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary">
+                            <option value="">-- Chọn môn học --</option>
+                            @foreach (var mon in danhSachMonHoc)
+                            {
+                                <option value="@mon.Id">@mon.TenMonHoc</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Số câu hỏi muốn sinh</label>
+                        <input type="number" id="aiSoCau" value="10" min="1" max="30"
+                               class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-1">File tài liệu (PDF hoặc DOCX) <span class="text-error">*</span></label>
+                    <div class="border-2 border-dashed border-outline-variant rounded-xl p-6 text-center hover:border-primary transition-colors cursor-pointer" onclick="document.getElementById('aiFile').click()">
+                        <span class="material-symbols-outlined text-[40px] text-on-surface-variant opacity-50 block mb-2">upload_file</span>
+                        <p class="text-sm text-on-surface-variant">Kéo thả hoặc <span class="text-primary font-medium">click để chọn file</span></p>
+                        <p class="text-xs text-on-surface-variant mt-1">Hỗ trợ: PDF, DOCX (tối đa 10MB)</p>
+                        <p id="aiFileName" class="text-sm font-medium text-primary mt-2 hidden"></p>
+                    </div>
+                    <input type="file" id="aiFile" accept=".pdf,.docx" class="hidden" onchange="onFileSelected(this)" />
+                </div>
+
+                <div id="aiError" class="hidden px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"></div>
+
+                <div class="flex gap-3 pt-2">
+                    <button onclick="startAiGenerate()"
+                            class="flex-1 bg-purple-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                        Phân tích & Sinh câu hỏi
+                    </button>
+                    <button onclick="closeAiModal()" class="flex-1 border border-outline-variant text-on-surface-variant py-2.5 rounded-lg text-sm hover:bg-surface-variant">
+                        Hủy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="aiLoading" class="hidden p-12 text-center">
+                <div class="inline-block w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4"></div>
+                <p class="font-semibold text-on-surface">AI đang phân tích tài liệu...</p>
+                <p class="text-sm text-on-surface-variant mt-1">Quá trình này có thể mất 10-30 giây</p>
+            </div>
+
+            <!-- Bước 2: Preview và chỉnh sửa -->
+            <div id="aiStep2" class="hidden p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-semibold text-on-surface">Preview câu hỏi AI sinh ra</h3>
+                        <p class="text-xs text-on-surface-variant mt-0.5">Xem lại và chỉnh sửa trước khi lưu vào ngân hàng</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="showStep1()" class="text-sm text-on-surface-variant border border-outline-variant px-4 py-2 rounded-lg hover:bg-surface-variant">
+                            ← Quay lại
+                        </button>
+                        <button onclick="luuTatCaCauHoi()"
+                                class="text-sm bg-primary text-white px-4 py-2 rounded-lg hover:opacity-90 flex items-center gap-2 font-semibold">
+                            <span class="material-symbols-outlined text-[16px]">save</span>
+                            Lưu tất cả vào ngân hàng
+                        </button>
+                    </div>
+                </div>
+
+                <div id="aiPreviewList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2"></div>
+            </div>
+
+            <!-- Kết quả lưu -->
+            <div id="aiSuccess" class="hidden p-12 text-center">
+            </div>
+        </div>
+    </div>
+    <script>
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : type === 'warning' ? 'warning' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : type === 'warning'
+                    ? 'background:#fffbeb;border-color:#fde68a;color:#b45309;'
+                    : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : type === 'warning' ? '#d97706' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+    <!-- MODAL XÓA CÂU HỎI AI -->
+    <div id="xoaAiModal" class="modal-overlay">
+        <div class="modal-box" style="max-width:400px; padding:24px">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-red-500">delete</span>
+                </div>
+                <h3 class="font-semibold text-on-background">Xóa câu hỏi</h3>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-2">Bạn có chắc muốn xóa <strong>Câu <span id="xoaAiCauSo"></span></strong> không?</p>
+            <p class="text-sm text-red-400 mb-6">Thao tác này không thể hoàn tác.</p>
+            <div class="flex gap-3 justify-end">
+                <button type="button"
+                        onclick="document.getElementById('xoaAiModal').classList.remove('is-open')"
+                        class="px-4 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container transition text-sm">
+                    Hủy
+                </button>
+                <button type="button"
+                        onclick="xacNhanXoaAi()"
+                        class="px-4 py-2 rounded-xl bg-error text-white hover:opacity-90 transition text-sm font-medium">
+                    Xóa câu này
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="~/js/animations.js"></script>
+</body>
+</html>

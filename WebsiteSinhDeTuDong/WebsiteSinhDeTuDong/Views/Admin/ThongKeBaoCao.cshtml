@@ -1,0 +1,292 @@
+@model WebsiteSinhDeTuDong.ViewModels.ThongKeBaoCaoViewModel
+@{
+    ViewData["Title"] = "Thống kê báo cáo";
+    Layout = null;
+    var maxLuotThiNgay = Math.Max(1, Model.ThongKeTheoNgay.Any() ? Model.ThongKeTheoNgay.Max(x => x.SoLuotThi) : 1);
+    var maxLuotThiMon = Math.Max(1, Model.ThongKeTheoMonHoc.Any() ? Model.ThongKeTheoMonHoc.Max(x => x.TongLuotThi) : 1);
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Thống kê báo cáo - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .stat-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+        .stat-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(15, 23, 42, .14); border-color: rgba(99, 102, 241, .32); }
+        .glass-card { background: rgba(255, 255, 255, .82); backdrop-filter: blur(18px); border: 1px solid rgba(226, 232, 240, .75); box-shadow: 0 18px 55px rgba(15, 23, 42, .08); }
+        .bar { background: linear-gradient(180deg, #2563eb 0%, #7c3aed 58%, #06b6d4 100%); border-radius: 999px 999px 10px 10px; min-height: 8px; transition: transform .2s ease, filter .2s ease; }
+        .bar:hover { transform: translateY(-4px); filter: brightness(1.08); }
+        .progress { background: linear-gradient(90deg, #2563eb, #7c3aed, #06b6d4); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    @await Html.PartialAsync("_SidebarAdmin")
+
+    <main class="md:ml-[280px] min-h-screen relative overflow-hidden">
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(99,102,241,.18),transparent_30%),radial-gradient(circle_at_85%_15%,rgba(6,182,212,.20),transparent_28%),linear-gradient(135deg,#f8fbff_0%,#f4f1ff_52%,#ecfeff_100%)]"></div>
+        <div class="max-w-[1480px] mx-auto p-5 md:p-8">
+            <div class="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <div class="inline-flex items-center gap-2 rounded-full bg-white/80 border border-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm mb-3">
+                        <span class="material-symbols-outlined text-[18px]">analytics</span>
+                        Dữ liệu lấy trực tiếp từ hệ thống
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-950">Thống kê báo cáo</h1>
+                    <p class="text-slate-600 mt-2">Theo dõi tài khoản, đề thi, lượt làm bài và kết quả học tập trong toàn hệ thống.</p>
+                </div>
+                <div class="glass-card rounded-2xl px-5 py-4 flex items-center gap-4">
+                    <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-lg">
+                        <span class="material-symbols-outlined">task_alt</span>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500">Tỷ lệ hoàn thành</p>
+                        <p class="text-2xl font-extrabold text-slate-950">@Model.TyLeHoanThanh%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+                <div class="stat-card glass-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="text-sm font-semibold text-slate-500">Sinh viên</span>
+                        <span class="material-symbols-outlined rounded-2xl bg-blue-50 text-blue-600 p-2">school</span>
+                    </div>
+                    <div class="text-4xl font-extrabold text-slate-950">@Model.TongSinhVien</div>
+                    <p class="mt-2 text-sm text-slate-500">Tài khoản sinh viên trong hệ thống</p>
+                </div>
+
+                <div class="stat-card glass-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="text-sm font-semibold text-slate-500">Giảng viên</span>
+                        <span class="material-symbols-outlined rounded-2xl bg-violet-50 text-violet-600 p-2">co_present</span>
+                    </div>
+                    <div class="text-4xl font-extrabold text-slate-950">@Model.TongGiangVien</div>
+                    <p class="mt-2 text-sm text-slate-500">Tài khoản giảng viên đã tạo</p>
+                </div>
+
+                <div class="stat-card glass-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="text-sm font-semibold text-slate-500">Đề thi đang mở</span>
+                        <span class="material-symbols-outlined rounded-2xl bg-cyan-50 text-cyan-600 p-2">quiz</span>
+                    </div>
+                    <div class="text-4xl font-extrabold text-slate-950">@Model.DeThiDangMo<span class="text-lg text-slate-400">/@Model.TongDeThi</span></div>
+                    <p class="mt-2 text-sm text-slate-500">Tổng @Model.TongMonHoc môn học, @Model.TongCauHoi câu hỏi</p>
+                </div>
+
+                <div class="stat-card glass-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="text-sm font-semibold text-slate-500">Điểm trung bình</span>
+                        <span class="material-symbols-outlined rounded-2xl bg-emerald-50 text-emerald-600 p-2">workspace_premium</span>
+                    </div>
+                    <div class="text-4xl font-extrabold text-slate-950">@Model.DiemTrungBinh<span class="text-lg text-slate-400">/10</span></div>
+                    <p class="mt-2 text-sm text-slate-500">Tỷ lệ đạt: <span class="font-bold text-emerald-600">@Model.TyLeDat%</span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-7">
+                <section class="lg:col-span-2 glass-card rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-950">Lượt thi 7 ngày gần nhất</h2>
+                            <p class="text-sm text-slate-500">Biểu đồ được tạo từ bảng bài thi thực tế</p>
+                        </div>
+                        <div class="rounded-2xl bg-indigo-50 px-4 py-2 text-indigo-700 font-bold text-sm">@Model.BaiDaNop bài đã nộp</div>
+                    </div>
+                    <div class="h-72 flex items-end gap-4 border-b border-slate-200 pb-4">
+                        @foreach (var item in Model.ThongKeTheoNgay)
+                        {
+                            var h = 8 + (item.SoLuotThi * 92 / maxLuotThiNgay);
+                            <div class="flex-1 flex flex-col items-center gap-3 h-full justify-end group">
+                                <div class="text-xs font-bold text-slate-600 opacity-0 group-hover:opacity-100 transition">@item.SoLuotThi lượt</div>
+                                <div class="bar w-full max-w-[52px]" style="height:@h%"></div>
+                                <div class="text-xs font-semibold text-slate-500">@item.Ngay</div>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <section class="glass-card rounded-3xl p-6">
+                    <h2 class="text-xl font-extrabold text-slate-950 mb-2">Tổng quan bài thi</h2>
+                    <p class="text-sm text-slate-500 mb-6">Tình trạng làm bài hiện tại</p>
+
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2"><span class="font-semibold text-slate-600">Đã nộp/chấm xong</span><span class="font-extrabold">@Model.BaiDaNop</span></div>
+                            <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div class="progress h-full rounded-full" style="width:@Model.TyLeHoanThanh%"></div></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="rounded-2xl bg-white/80 border border-slate-100 p-4">
+                                <p class="text-sm text-slate-500">Tổng lượt thi</p>
+                                <p class="text-3xl font-extrabold">@Model.TongLuotThi</p>
+                            </div>
+                            <div class="rounded-2xl bg-white/80 border border-slate-100 p-4">
+                                <p class="text-sm text-slate-500">Đang làm</p>
+                                <p class="text-3xl font-extrabold">@Model.BaiDangLam</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 rounded-3xl bg-gradient-to-br from-slate-950 to-indigo-950 p-5 text-white">
+                        <p class="text-sm text-white/70">Gợi ý theo dõi</p>
+                        <p class="mt-1 font-bold">Môn có điểm TB thấp hoặc tỷ lệ đạt thấp cần được rà soát đề/câu hỏi.</p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-7">
+                <section class="glass-card rounded-3xl p-6">
+                    <h2 class="text-xl font-extrabold text-slate-950 mb-5">Phân bổ lượt thi theo môn học</h2>
+                    <div class="space-y-4">
+                        @if (!Model.ThongKeTheoMonHoc.Any())
+                        {
+                            <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-8 text-center text-slate-500">Chưa có dữ liệu môn học.</div>
+                        }
+                        @foreach (var item in Model.ThongKeTheoMonHoc.Take(8))
+                        {
+                            var w = item.TongLuotThi * 100 / maxLuotThiMon;
+                            <div>
+                                <div class="flex justify-between gap-3 text-sm mb-2">
+                                    <span class="font-bold text-slate-700 truncate">@item.TenMonHoc</span>
+                                    <span class="font-extrabold text-indigo-700">@item.TongLuotThi lượt</span>
+                                </div>
+                                <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="progress h-full rounded-full" style="width:@w%"></div></div>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <section class="glass-card rounded-3xl p-6">
+                    <h2 class="text-xl font-extrabold text-slate-950 mb-5">Top đề thi có nhiều lượt làm</h2>
+                    <div class="space-y-3">
+                        @if (!Model.TopDeThi.Any())
+                        {
+                            <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-8 text-center text-slate-500">Chưa có dữ liệu bài làm để xếp hạng.</div>
+                        }
+                        @foreach (var item in Model.TopDeThi)
+                        {
+                            <div class="rounded-2xl bg-white/80 border border-slate-100 p-4 hover:-translate-y-1 hover:shadow-xl transition">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900">@item.TenDeThi</h3>
+                                        <p class="text-sm text-slate-500">@item.TenMonHoc</p>
+                                    </div>
+                                    <span class="rounded-full bg-indigo-50 px-3 py-1 text-sm font-bold text-indigo-700">@item.LuotThi lượt</span>
+                                </div>
+                                <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                                    <span>Điểm TB: <b>@item.DiemTrungBinh</b></span>
+                                    <span>Tỷ lệ đạt: <b class="text-emerald-600">@item.TyLeDat%</b></span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <section class="glass-card rounded-3xl overflow-hidden mb-7">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-950">Thống kê chi tiết theo môn học</h2>
+                        <p class="text-sm text-slate-500">Tổng hợp số đề thi, câu hỏi, lượt thi và điểm trung bình.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-bold">Môn học</th>
+                                <th class="px-6 py-4 text-left font-bold">Sinh viên</th>
+                                <th class="px-6 py-4 text-left font-bold">Đề thi</th>
+                                <th class="px-6 py-4 text-left font-bold">Câu hỏi</th>
+                                <th class="px-6 py-4 text-left font-bold">Lượt thi</th>
+                                <th class="px-6 py-4 text-left font-bold">Điểm TB</th>
+                                <th class="px-6 py-4 text-left font-bold">Tỷ lệ đạt</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white/60">
+                            @if (!Model.ThongKeTheoMonHoc.Any())
+                            {
+                                <tr><td colspan="7" class="px-6 py-10 text-center text-slate-500">Chưa có dữ liệu thống kê.</td></tr>
+                            }
+                            @foreach (var item in Model.ThongKeTheoMonHoc)
+                            {
+                                <tr class="hover:bg-indigo-50/50 transition">
+                                    <td class="px-6 py-4">
+                                        <div class="font-extrabold text-slate-900">@item.TenMonHoc</div>
+                                        <div class="text-xs text-slate-500">@item.MaMonHoc</div>
+                                    </td>
+                                    <td class="px-6 py-4 font-semibold">@item.SoSinhVien</td>
+                                    <td class="px-6 py-4 font-semibold">@item.SoDeThi</td>
+                                    <td class="px-6 py-4 font-semibold">@item.SoCauHoi</td>
+                                    <td class="px-6 py-4 font-semibold">@item.TongLuotThi</td>
+                                    <td class="px-6 py-4"><span class="font-extrabold @(item.DiemTrungBinh >= 5 ? "text-emerald-600" : "text-rose-600")">@item.DiemTrungBinh</span></td>
+                                    <td class="px-6 py-4"><span class="rounded-full bg-slate-100 px-3 py-1 font-bold text-slate-700">@item.TyLeDat%</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="glass-card rounded-3xl overflow-hidden">
+                <div class="p-6 border-b border-slate-100">
+                    <h2 class="text-xl font-extrabold text-slate-950">Hoạt động thi gần đây</h2>
+                    <p class="text-sm text-slate-500">Các bài thi mới nhất trong hệ thống.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-bold">Sinh viên</th>
+                                <th class="px-6 py-4 text-left font-bold">Đề thi</th>
+                                <th class="px-6 py-4 text-left font-bold">Môn học</th>
+                                <th class="px-6 py-4 text-left font-bold">Điểm</th>
+                                <th class="px-6 py-4 text-left font-bold">Câu đúng</th>
+                                <th class="px-6 py-4 text-left font-bold">Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white/60">
+                            @if (!Model.HoatDongGanDay.Any())
+                            {
+                                <tr><td colspan="6" class="px-6 py-10 text-center text-slate-500">Chưa có hoạt động thi nào.</td></tr>
+                            }
+                            @foreach (var item in Model.HoatDongGanDay)
+                            {
+                                <tr class="hover:bg-indigo-50/50 transition">
+                                    <td class="px-6 py-4 font-bold text-slate-900">@item.SinhVien</td>
+                                    <td class="px-6 py-4 text-slate-600">@item.DeThi</td>
+                                    <td class="px-6 py-4 text-slate-600">@item.MonHoc</td>
+                                    <td class="px-6 py-4"><span class="font-extrabold @(item.DiemSo.GetValueOrDefault() >= 5 ? "text-emerald-600" : "text-rose-600")">@(item.DiemSo.HasValue ? item.DiemSo.Value.ToString("0.0") : "--")</span></td>
+                                    <td class="px-6 py-4 font-semibold">@item.SoCauDung / @item.SoCau</td>
+                                    <td class="px-6 py-4 text-slate-500">@item.ThoiGian.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="~/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+</body>
+</html>

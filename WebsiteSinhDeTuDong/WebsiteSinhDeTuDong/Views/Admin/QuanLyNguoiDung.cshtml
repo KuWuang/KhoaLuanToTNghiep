@@ -1,0 +1,392 @@
+@model List<WebsiteSinhDeTuDong.Models.NguoiDung>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Quản lý người dùng - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e", "primary-container": "#1e40af",
+                        "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                        "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                        "surface-container": "#eeedf7", "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653", "outline": "#757684",
+                        "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                        "error-container": "#ffdad6", "surface-variant": "#e3e1eb",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="antialiased min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    @await Html.PartialAsync("_SidebarAdmin")
+    <!-- MAIN -->
+    <main class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+        <header class="sticky top-0 z-20 h-14 bg-surface/95 backdrop-blur border-b border-outline-variant flex items-center justify-between px-4 md:px-6">
+            <h1 class="text-base font-bold text-on-surface md:text-xl">Quản lý người dùng</h1>
+            <button onclick="openAddUserModal()"
+                    class="bg-primary text-white px-4 py-2 rounded-lg hover:opacity-90 flex items-center gap-2 text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                Thêm người dùng
+            </button>
+        </header>
+
+        <div class="flex-1 p-4 md:p-6 max-w-[1400px] w-full mx-auto space-y-5">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                    @TempData["Success"]
+                </div>
+            }
+
+            <!-- Thống kê nhanh -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                @{
+                    var allUsers = Model ?? new();
+                    int soSV = allUsers.Count(u => u.VaiTro == "sinhvien");
+                    int soGV = allUsers.Count(u => u.VaiTro == "giangvien");
+                    int soND = allUsers.Count(u => u.VaiTro == "nguoidung");
+                    int soAD = allUsers.Count(u => u.VaiTro == "admin");
+                }
+                <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-blue-600">@soSV</p>
+                    <p class="text-xs text-on-surface-variant mt-1">Sinh viên</p>
+                </div>
+                <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-green-600">@soGV</p>
+                    <p class="text-xs text-on-surface-variant mt-1">Giảng viên</p>
+                </div>
+                <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-purple-600">@soND</p>
+                    <p class="text-xs text-on-surface-variant mt-1">Người dùng</p>
+                </div>
+                <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm text-center">
+                    <p class="text-2xl font-bold text-orange-600">@soAD</p>
+                    <p class="text-xs text-on-surface-variant mt-1">Admin</p>
+                </div>
+            </div>
+
+            <!-- Tìm kiếm -->
+            <div class="bg-white rounded-xl border border-outline-variant p-4 shadow-sm">
+                <form method="get" asp-action="QuanLyNguoiDung" class="flex gap-3 flex-wrap items-center">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                        <input type="text" name="keyword" placeholder="Tìm email hoặc tên..."
+                               value="@ViewBag.Keyword"
+                               class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <select name="role"
+                            class="px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary min-w-[150px]">
+                        <option value="">Tất cả vai trò</option>
+                        <option value="sinhvien" selected="@(ViewBag.Role == "sinhvien")">Sinh viên</option>
+                        <option value="giangvien" selected="@(ViewBag.Role == "giangvien")">Giảng viên</option>
+                        <option value="admin" selected="@(ViewBag.Role == "admin")">Admin</option>
+                    </select>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:opacity-90">Lọc</button>
+                    <a asp-action="QuanLyNguoiDung" class="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm hover:bg-surface-variant">Xóa lọc</a>
+                </form>
+            </div>
+
+            <!-- Bảng người dùng -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">STT</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Họ tên</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Email</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Vai trò</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Trạng thái</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Ngày tạo</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant text-right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @if (Model?.Count > 0)
+                            {
+                                int stt = 1;
+                                foreach (var user in Model)
+                                {
+                                    // ✅ Phân loại vai trò đầy đủ
+                                    var (vaiTroLabel, vaiTroCss) = user.VaiTro switch
+                                    {
+                                        "sinhvien" => ("Sinh viên", "bg-blue-50 text-blue-700 border-blue-200"),
+                                        "giangvien" => ("Giảng viên", "bg-green-50 text-green-700 border-green-200"),
+                                        
+                                        "admin" => ("Admin", "bg-orange-50 text-orange-700 border-orange-200"),
+                                        _ => (user.VaiTro, "bg-gray-50 text-gray-600 border-gray-200")
+                                    };
+
+                                    // ✅ Trạng thái duyệt
+                                    var (trangThaiLabel, trangThaiCss) = user.TrangThaiDuyet switch
+                                    {
+                                        "da_duyet" => ("Hoạt động", "bg-green-50 text-green-700 border-green-200"),
+                                        "cho_duyet" => ("Chờ duyệt", "bg-yellow-50 text-yellow-700 border-yellow-200"),
+                                        "tu_choi" => ("Từ chối", "bg-red-50 text-red-700 border-red-200"),
+                                        "bi_khoa" => ("Bị khóa", "bg-gray-50 text-gray-600 border-gray-200"),
+                                        _ => ("—", "bg-gray-50 text-gray-500 border-gray-200")
+                                    };
+
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-4 py-3 text-on-surface-variant">@stt</td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-bold flex items-center justify-center text-sm shrink-0">
+                                                    @(user.HoTen?.Length > 0 ? user.HoTen.Substring(0, 1).ToUpper() : "?")
+                                                </div>
+                                                <span class="font-medium text-on-surface">@user.HoTen</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@user.Email</td>
+                                        <td class="px-4 py-3">
+                                            <!-- ✅ Badge vai trò đúng màu theo loại -->
+                                            <span class="px-2 py-1 rounded-full border text-xs font-semibold @vaiTroCss">
+                                                @vaiTroLabel
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <!-- ✅ Badge trạng thái duyệt -->
+                                            <span class="flex items-center gap-1 w-fit px-2.5 py-1 rounded-full text-xs font-semibold border @trangThaiCss">
+                                                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">
+                                                    @(user.TrangThaiDuyet == "da_duyet" ? "check_circle" : user.TrangThaiDuyet == "cho_duyet" ? "schedule" : user.TrangThaiDuyet == "tu_choi" ? "cancel" : "lock")
+                                                </span>
+                                                @trangThaiLabel
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant text-xs">@user.NgayTao.ToString("dd/MM/yyyy")</td>
+                                        <td class="px-4 py-3 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <button onclick="openEditUserModal(@user.Id, '@user.Email', '@Html.Raw(user.HoTen?.Replace("'", "\\'"))', '@user.VaiTro')"
+                                                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                                                    <span class="material-symbols-outlined text-[16px]">edit</span> Sửa
+                                                </button>
+                                                <form method="post" asp-action="XoaNguoiDung" class="inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@user.Id" />
+                                                    <button type="button"
+                                                            onclick="confirmXoaUser(this.closest('form'), '@Html.Raw(user.HoTen?.Replace("'", "&#39;"))')"
+                                                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+                                                        <span class="material-symbols-outlined text-[16px]">delete</span> Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    stt++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="px-4 py-14 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">group</span>
+                                        <p class="text-sm">Không có người dùng nào.</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Thêm/Sửa -->
+    <div id="userModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+                <h3 id="modalTitle" class="font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:'FILL' 1;">person_add</span>
+                    Thêm người dùng
+                </h3>
+                <button onclick="closeUserModal()" class="text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="userForm" method="post" asp-action="ThemNguoiDung" class="px-6 py-5 space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="userId" name="id" value="" />
+
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-1.5">Email <span class="text-error">*</span></label>
+                    <input type="email" id="userEmail" name="email" required placeholder="example@email.com"
+                           class="w-full px-3 py-2.5 border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-1.5">
+                        Mật khẩu <span id="passRequired" class="text-error">*</span>
+                        <span id="passOptional" class="text-xs text-on-surface-variant hidden">(để trống = giữ nguyên)</span>
+                    </label>
+                    <input type="password" id="userPassword" name="password" placeholder="Tối thiểu 6 ký tự"
+                           class="w-full px-3 py-2.5 border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-1.5">Họ và tên <span class="text-error">*</span></label>
+                    <input type="text" id="userHoTen" name="hoTen" required placeholder="Nguyễn Văn A"
+                           class="w-full px-3 py-2.5 border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-on-surface mb-1.5">Vai trò <span class="text-error">*</span></label>
+                    <select id="userRole" name="role" required
+                            class="w-full px-3 py-2.5 border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary">
+                        <option value="sinhvien">Sinh viên</option>
+                        <option value="giangvien">Giảng viên</option>
+                        
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:opacity-90">Lưu</button>
+                    <button type="button" onclick="closeUserModal()" class="flex-1 py-2.5 bg-surface-container text-on-surface rounded-xl text-sm font-semibold hover:bg-surface-variant">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const addUrl  = '@Url.Action("ThemNguoiDung", "Admin")';
+        const editUrl = '@Url.Action("SuaNguoiDung", "Admin")';
+
+        function showPopupConfirm(message, onConfirm) {
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);font-family:Plus Jakarta Sans,sans-serif;">' +
+                '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;">Xác nhận</p>' +
+                '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;">' + message + '</p>' +
+                '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                '<button id="_popCancel" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#444653;">Hủy</button>' +
+                '<button id="_popOk" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Xác nhận</button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#_popOk').onclick = function () { overlay.remove(); onConfirm(); };
+            overlay.querySelector('#_popCancel').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+
+        function confirmXoaUser(formEl, ten) {
+            showPopupConfirm('Xóa tài khoản <strong>' + ten + '</strong>?', function () {
+                formEl.submit();
+            });
+        }
+
+        function openAddUserModal() {
+            document.getElementById('modalTitle').innerHTML = '<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:\'FILL\' 1;">person_add</span> Thêm người dùng';
+            document.getElementById('userForm').action = addUrl;
+            document.getElementById('userId').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userHoTen').value = '';
+            document.getElementById('userRole').value = 'sinhvien';
+            document.getElementById('passRequired').classList.remove('hidden');
+            document.getElementById('passOptional').classList.add('hidden');
+            document.getElementById('userModal').classList.remove('hidden');
+        }
+
+        function openEditUserModal(id, email, hoTen, role) {
+            document.getElementById('modalTitle').innerHTML = '<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings:\'FILL\' 1;">edit</span> Chỉnh sửa người dùng';
+            document.getElementById('userForm').action = editUrl;
+            document.getElementById('userId').value = id;
+            document.getElementById('userEmail').value = email;
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = false;
+            document.getElementById('userHoTen').value = hoTen;
+            document.getElementById('userRole').value = role;
+            document.getElementById('passRequired').classList.add('hidden');
+            document.getElementById('passOptional').classList.remove('hidden');
+            document.getElementById('userModal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.add('hidden');
+        }
+
+        document.getElementById('userModal').addEventListener('click', function (e) {
+            if (e.target === this) closeUserModal();
+        });
+
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+</body>
+</html>

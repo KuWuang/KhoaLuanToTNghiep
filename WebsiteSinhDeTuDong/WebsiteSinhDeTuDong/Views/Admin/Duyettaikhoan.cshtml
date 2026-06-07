@@ -1,0 +1,405 @@
+@model List<WebsiteSinhDeTuDong.Models.NguoiDung>
+@{
+    ViewData["Title"] = "Duyệt tài khoản";
+    Layout = null;
+    string trangThaiHienTai = ViewBag.TrangThai as string ?? "cho_duyet";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Duyệt tài khoản - Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00288e", "primary-container": "#1e40af",
+                        "on-primary": "#ffffff", "on-primary-container": "#a8b8ff",
+                        "surface": "#fbf8ff", "surface-container-low": "#f4f2fc",
+                        "surface-container": "#eeedf7", "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e3e1eb", "on-surface": "#1a1b22",
+                        "on-surface-variant": "#444653", "outline": "#757684",
+                        "outline-variant": "#c4c5d5", "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fbf8ff;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @@keyframes slideInToast {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+</head>
+<body class="text-on-surface antialiased min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    @await Html.PartialAsync("_SidebarAdmin")
+
+    <!-- MAIN -->
+    <main class="flex-1 md:ml-[280px] p-6">
+        <div class="max-w-[1200px] mx-auto">
+
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold">Duyệt tài khoản</h1>
+                    <p class="text-sm text-on-surface-variant mt-1">Xét duyệt và phân quyền tài khoản sinh viên / giảng viên đăng ký qua email trường</p>
+                </div>
+                <!-- ✅ PHẦN 4: FORM DUYỆT TẤT CẢ (THÊM DROPDOWN VAI TRÒ) -->
+                @if (trangThaiHienTai == "cho_duyet" && Model?.Count > 0)
+                {
+                    <form method="post" asp-action="DuyetTatCa">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-lg hover:opacity-90 text-sm font-semibold">
+                            <span class="material-symbols-outlined text-[18px]">done_all</span>
+                            Duyệt tất cả (@(Model?.Count))
+                        </button>
+                    </form>
+                }
+            </div>
+
+            <!-- Thông báo -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                    @TempData["Success"]
+                </div>
+            }
+
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-5 flex-wrap">
+                @{
+                    var tabs = new[]
+                    {
+                                ("cho_duyet", "Chờ duyệt",  "schedule",        "yellow", ViewBag.SoChoDuyet as int? ?? 0),
+                                ("da_duyet",  "Đã duyệt",   "check_circle",    "green",  ViewBag.SoDaDuyet  as int? ?? 0),
+                                ("tu_choi",   "Từ chối",    "cancel",          "red",    ViewBag.SoTuChoi   as int? ?? 0),
+                                ("bi_khoa",   "Bị khóa",    "lock",            "gray",   ViewBag.SoBiKhoa   as int? ?? 0),
+                                };
+                }
+                @foreach (var (val, label, icon, color, count) in tabs)
+                {
+                    bool isActive = trangThaiHienTai == val;
+                    string activeClass = isActive
+                    ? "bg-primary text-white shadow-sm"
+                    : "bg-white border border-outline-variant text-on-surface-variant hover:bg-surface-variant";
+                    <a asp-action="DuyetTaiKhoan" asp-route-trangThai="@val"
+                       class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors @activeClass">
+                        <span class="material-symbols-outlined text-[16px]">@icon</span>
+                        @label
+                        <span class="@(isActive ? "bg-white/20" : "bg-surface-container") text-xs font-bold px-2 py-0.5 rounded-full">
+                            @count
+                        </span>
+                    </a>
+                }
+            </div>
+
+            <!-- Tìm kiếm -->
+            <div class="bg-white rounded-xl border border-outline-variant p-4 mb-5 shadow-sm">
+                <form method="get" asp-action="DuyetTaiKhoan" class="flex gap-3 items-center">
+                    <input type="hidden" name="trangThai" value="@trangThaiHienTai" />
+                    <div class="relative flex-1">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                        <input type="text" name="keyword" value="@ViewBag.Keyword"
+                               placeholder="Tìm theo tên hoặc email..."
+                               class="w-full pl-9 pr-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:opacity-90">Tìm</button>
+                    <a asp-action="DuyetTaiKhoan" asp-route-trangThai="@trangThaiHienTai"
+                       class="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm hover:bg-surface-variant">Xóa lọc</a>
+                </form>
+            </div>
+
+            <!-- Bảng -->
+            <div class="bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-surface-container border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">#</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Họ tên</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Email</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Mã định danh</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Ngày đăng ký</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Vai trò</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant">Ghi chú</th>
+                                <th class="px-4 py-3 font-semibold text-on-surface-variant text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                int stt = 1;
+                                @foreach (var user in Model)
+                                {
+                                    <tr class="hover:bg-surface-container-low transition-colors">
+                                        <td class="px-4 py-3 text-on-surface-variant">@stt</td>
+                                        <td class="px-4 py-3 font-medium">@user.HoTen</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">@user.Email</td>
+                                        <td class="px-4 py-3">
+                                            <span class="font-mono text-xs bg-surface-container px-2 py-1 rounded">
+                                                @(user.MaDinhDanh ?? "—")
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 text-on-surface-variant text-xs">
+                                            @user.NgayTao.ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            @if (trangThaiHienTai == "cho_duyet")
+                                            {
+                                                <!-- Dropdown phân quyền khi duyệt -->
+                                                <select id="vaiTro_@user.Id"
+                                                        class="px-2 py-1 border border-outline-variant rounded text-xs focus:outline-none focus:border-primary"
+                                                        onchange="syncVaiTro(@user.Id)">
+                                                    <option value="sinhvien" selected="@(user.VaiTro == "sinhvien" ? "selected" : null)">Sinh viên</option>
+                                                    <option value="giangvien" selected="@(user.VaiTro == "giangvien" ? "selected" : null)">Giảng viên</option>
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                var (roleLabel, roleColor) = user.VaiTro switch
+                                                {
+                                                    "giangvien" => ("Giảng viên", "bg-blue-100 text-blue-700"),
+                                                    "sinhvien" => ("Sinh viên", "bg-green-100 text-green-700"),
+                                                    _ => (user.VaiTro, "bg-gray-100 text-gray-700")
+                                                };
+                                                <span class="px-2 py-1 rounded-full text-xs font-semibold @roleColor">@roleLabel</span>
+                                            }
+                                        </td>
+                                        <td class="px-4 py-3 text-xs text-on-surface-variant">
+                                            @(user.GhiChuDuyet ?? "—")
+                                        </td>
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center justify-center gap-2">
+
+                                                @if (trangThaiHienTai == "cho_duyet")
+                                                {
+                                                    <!-- Duyệt -->
+                                                    <form method="post" asp-action="DuyetMot" style="display:inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@user.Id" />
+                                                        <input type="hidden" name="vaiTro" id="vaiTroHidden_@user.Id" value="@user.VaiTro" />
+                                                        <button type="submit"
+                                                                
+                                                                class="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs hover:opacity-90 font-medium">
+                                                            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                                                            Duyệt
+                                                        </button>
+                                                    </form>
+                                                    <!-- Từ chối -->
+                                                    <button onclick="openTuChoiModal(@user.Id, '@user.HoTen')"
+                                                            class="flex items-center gap-1 px-3 py-1.5 border border-error text-error rounded-lg text-xs hover:bg-error-container/20 font-medium">
+                                                        <span class="material-symbols-outlined text-[14px]">cancel</span>
+                                                        Từ chối
+                                                    </button>
+                                                }
+                                                else if (trangThaiHienTai == "da_duyet")
+                                                {
+                                                    <!-- Khóa -->
+                                                    <form method="post" asp-action="KhoaTaiKhoan" style="display:inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@user.Id" />
+                                                        <button type="button"
+                                                                onclick="confirmKhoa(this.closest('form'), '@Html.Raw(user.HoTen?.Replace("'", "&#39;"))')"
+                                                                class="flex items-center gap-1 px-3 py-1.5 border border-outline-variant text-on-surface-variant rounded-lg text-xs hover:bg-surface-variant font-medium">
+                                                            <span class="material-symbols-outlined text-[14px]">lock</span>
+                                                            Khóa
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else if (trangThaiHienTai == "bi_khoa" || trangThaiHienTai == "tu_choi")
+                                                {
+                                                    <!-- Mở khóa -->
+                                                    <form method="post" asp-action="MoKhoaTaiKhoan" style="display:inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@user.Id" />
+                                                        <button type="button"
+                                                                onclick="confirmMoKhoa(this.closest('form'), '@Html.Raw(user.HoTen?.Replace("'", "&#39;"))')"
+                                                                class="flex items-center gap-1 px-3 py-1.5 bg-primary text-white rounded-lg text-xs hover:opacity-90 font-medium">
+                                                            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">lock_open</span>
+                                                            Mở khóa
+                                                        </button>
+                                                    </form>
+                                                }
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    stt++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="px-4 py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[48px] block mb-2 opacity-30">how_to_reg</span>
+                                        <p class="font-medium">Không có tài khoản nào</p>
+                                        <p class="text-xs mt-1">
+                                            @(trangThaiHienTai == "cho_duyet" ? "Chưa có tài khoản nào đang chờ duyệt" :
+                                                                                    trangThaiHienTai == "da_duyet" ? "Chưa có tài khoản nào được duyệt" :
+                                                                                    trangThaiHienTai == "tu_choi" ? "Không có tài khoản nào bị từ chối" :
+                                                                                    "Không có tài khoản nào bị khóa")
+                                    </p>
+                                </td>
+                            </tr>
+                                                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-3 border-t border-outline-variant text-sm text-on-surface-variant">
+                    Tổng: <strong>@(Model?.Count ?? 0)</strong> tài khoản
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Từ chối -->
+    <div id="tuChoiModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6">
+            <h2 class="text-lg font-bold mb-1">Từ chối tài khoản</h2>
+            <p id="tuChoiTen" class="text-sm text-on-surface-variant mb-4"></p>
+            <form method="post" asp-action="TuChoiMot">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="tuChoiId" name="id" />
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1">Lý do từ chối</label>
+                    <textarea name="ghiChu" rows="3"
+                              placeholder="Nhập lý do từ chối (tùy chọn)..."
+                              class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary"></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit"
+                            class="flex-1 bg-error text-white py-2.5 rounded-lg text-sm font-semibold hover:opacity-90">
+                        Xác nhận từ chối
+                    </button>
+                    <button type="button" onclick="closeTuChoiModal()"
+                            class="flex-1 border border-outline-variant text-on-surface-variant py-2.5 rounded-lg text-sm hover:bg-surface-variant">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showPopupConfirm(message, onConfirm) {
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML =
+                '<div style="background:#fff;border-radius:20px;padding:28px;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);font-family:Plus Jakarta Sans,sans-serif;">' +
+                '<p style="font-size:15px;font-weight:700;color:#1a1b22;margin:0 0 10px;">Xác nhận</p>' +
+                '<p style="font-size:14px;color:#444653;margin:0 0 20px;line-height:1.6;">' + message + '</p>' +
+                '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+                '<button id="_popCancel" style="padding:9px 22px;border-radius:10px;border:1.5px solid #c4c5d5;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#444653;">Hủy</button>' +
+                '<button id="_popOk" style="padding:9px 22px;border-radius:10px;border:none;background:#00288e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Xác nhận</button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#_popOk').onclick = function () { overlay.remove(); onConfirm(); };
+            overlay.querySelector('#_popCancel').onclick = function () { overlay.remove(); };
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+        }
+
+        function syncVaiTro(id) {
+            var select = document.getElementById('vaiTro_' + id);
+            var hidden = document.getElementById('vaiTroHidden_' + id);
+            if (select && hidden) hidden.value = select.value;
+        }
+
+        function openTuChoiModal(id, ten) {
+            document.getElementById('tuChoiId').value = id;
+            document.getElementById('tuChoiTen').textContent = 'Tài khoản: ' + ten;
+            document.getElementById('tuChoiModal').classList.remove('hidden');
+        }
+
+        function closeTuChoiModal() {
+            document.getElementById('tuChoiModal').classList.add('hidden');
+        }
+
+        document.getElementById('tuChoiModal').addEventListener('click', function (e) {
+            if (e.target === this) closeTuChoiModal();
+        });
+
+        function confirmKhoa(formEl, ten) {
+            showPopupConfirm('Khóa tài khoản <strong>' + ten + '</strong>?', function () {
+                formEl.submit();
+            });
+        }
+
+        function confirmMoKhoa(formEl, ten) {
+            showPopupConfirm('Kích hoạt lại tài khoản <strong>' + ten + '</strong>?', function () {
+                formEl.submit();
+            });
+        }
+
+        function showToast(message, type) {
+            var icon = type === 'success' ? 'check_circle' : 'cancel';
+            var colors = type === 'success'
+                ? 'background:#f0fdf4;border-color:#bbf7d0;color:#15803d;'
+                : 'background:#fef2f2;border-color:#fecaca;color:#b91c1c;';
+            var iconColor = type === 'success' ? '#16a34a' : '#dc2626';
+            var toast = document.createElement('div');
+            toast.style.cssText =
+                'position:fixed;top:20px;right:20px;z-index:99999;' +
+                'display:flex;align-items:center;gap:10px;' +
+                'padding:14px 20px;border-radius:14px;border:1.5px solid;' +
+                'font-family:Plus Jakarta Sans,sans-serif;font-size:14px;font-weight:500;' +
+                'box-shadow:0 8px 30px rgba(0,0,0,0.12);' +
+                'animation:slideInToast 0.3s ease;max-width:380px;' + colors;
+            toast.innerHTML =
+                '<span class="material-symbols-outlined" style="font-size:20px;color:' + iconColor +
+                ';font-variation-settings:\'FILL\' 1;">' + icon + '</span>' +
+                '<span>' + message + '</span>';
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.style.transition = 'opacity 0.4s, transform 0.4s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(30px)';
+                setTimeout(function () { toast.remove(); }, 400);
+            }, 3500);
+        }
+    </script>
+    <script src="~/js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Success"].ToString().Replace("'", "\\'"))', 'success');</text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                    <text>showToast('@Html.Raw(TempData["Error"].ToString().Replace("'", "\\'"))', 'error');</text>
+            }
+        });
+    </script>
+</body>
+</html>
